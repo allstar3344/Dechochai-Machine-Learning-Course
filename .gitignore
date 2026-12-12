@@ -1,0 +1,31 @@
+# ไฟล์ชั่วคราวของ Python และ Jupyter
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+.venv/
+venv/
+env/
+.env
+.ipynb_checkpoints/
+*.log
+.DS_Store
+Thumbs.db
+
+# ป้องกันไม่ให้ไฟล์รูปภาพสลิปโอนเงินจริง (ข้อมูลส่วนบุคคล) ถูกอัปโหลดขึ้น GitHub
+raw_slips/
+uploads/
+tessdata/
+สลิปเงินห้อง/
+*.jpg
+*.jpeg
+*.webp
+*.png
+
+# อนุญาตให้อัปโหลดเฉพาะรูปกราฟและผังงานที่สร้างจากโมเดล Machine Learning
+!ML_HW1/outputs/
+!ML_HW1/outputs/figures/
+!ML_HW1/outputs/figures/*.png
+!outputs/
+!outputs/figures/
+!outputs/figures/*.png

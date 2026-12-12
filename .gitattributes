@@ -1,0 +1,8 @@
+# ตั้งค่ามาตรฐาน Line Ending สำหรับ Repository เพื่อให้ทำงานร่วมกันได้ทั้ง Windows และ Linux/GitHub
+* text=auto
+*.py text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.csv text eol=lf
+*.ipynb text eol=lf
+*.png binary

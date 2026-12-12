@@ -1,0 +1,209 @@
+{
+  "slip_verification": {
+    "total_slips": 117,
+    "total_amount_thb": 6880.0,
+    "sender_identification": {
+      "accuracy": 0.9829,
+      "precision_weighted": 1.0,
+      "recall_weighted": 0.9829,
+      "f1_weighted": 0.9896,
+      "precision_macro": 1.0,
+      "recall_macro": 0.972,
+      "f1_macro": 0.9822,
+      "correct_count": 115
+    },
+    "field_extraction_rates_pct": {
+      "QR_Valid_Rate": 97.44,
+      "CRC_Valid_Rate": 97.44,
+      "Amount_Read_Rate": 99.15,
+      "Date_Read_Rate": 99.15,
+      "Time_Read_Rate": 97.44,
+      "Receiver_Valid_Rate": 99.15
+    },
+    "anomaly_detection_check": {
+      "real_slips_count": 117,
+      "synthetic_negative_cases": 20,
+      "accuracy": 0.9927,
+      "precision": 1.0,
+      "recall": 0.9915,
+      "f1_score": 0.9957,
+      "confusion_matrix_labels": [
+        "ผ่านการตรวจ (Valid=1)",
+        "ผิดปกติ/ซ้ำ (Invalid=0)"
+      ],
+      "confusion_matrix": [
+        [
+          116,
+          1
+        ],
+        [
+          0,
+          20
+        ]
+      ]
+    }
+  },
+  "student_clustering": {
+    "best_k": 4,
+    "pca_explained_variance": [
+      0.3918,
+      0.274
+    ],
+    "prep_report": {
+      "n_students": 26,
+      "features": [
+        "payment_count",
+        "total_amount",
+        "avg_amount",
+        "std_amount",
+        "avg_payment_hour",
+        "active_span_days",
+        "qr_valid_rate"
+      ],
+      "missing_before": {
+        "payment_count": 0,
+        "total_amount": 0,
+        "avg_amount": 0,
+        "std_amount": 0,
+        "avg_payment_hour": 0,
+        "active_span_days": 0,
+        "qr_valid_rate": 0
+      },
+      "missing_after": {
+        "payment_count": 0,
+        "total_amount": 0,
+        "avg_amount": 0,
+        "std_amount": 0,
+        "avg_payment_hour": 0,
+        "active_span_days": 0,
+        "qr_valid_rate": 0
+      },
+      "median_hour_imputed": 18.0
+    },
+    "k_evaluation": [
+      {
+        "K": 2,
+        "Inertia_SSE": 129.447,
+        "Silhouette": 0.3722,
+        "Davies_Bouldin": 1.3965,
+        "Calinski_Harabasz": 9.744
+      },
+      {
+        "K": 3,
+        "Inertia_SSE": 91.352,
+        "Silhouette": 0.3336,
+        "Davies_Bouldin": 1.1213,
+        "Calinski_Harabasz": 11.411
+      },
+      {
+        "K": 4,
+        "Inertia_SSE": 66.595,
+        "Silhouette": 0.3454,
+        "Davies_Bouldin": 0.8845,
+        "Calinski_Harabasz": 12.708
+      },
+      {
+        "K": 5,
+        "Inertia_SSE": 52.431,
+        "Silhouette": 0.3122,
+        "Davies_Bouldin": 0.7285,
+        "Calinski_Harabasz": 12.974
+      },
+      {
+        "K": 6,
+        "Inertia_SSE": 39.329,
+        "Silhouette": 0.3246,
+        "Davies_Bouldin": 0.6303,
+        "Calinski_Harabasz": 14.511
+      }
+    ],
+    "algorithm_comparison": [
+      {
+        "Algorithm": "K-Means (K=4)",
+        "Clusters": 4,
+        "Noise_Points": 0,
+        "Silhouette": 0.3454,
+        "Davies_Bouldin": 0.8845,
+        "Calinski_Harabasz": 12.71
+      },
+      {
+        "Algorithm": "Agglomerative Ward (K=4)",
+        "Clusters": 4,
+        "Noise_Points": 0,
+        "Silhouette": 0.3301,
+        "Davies_Bouldin": 0.7516,
+        "Calinski_Harabasz": 12.36
+      },
+      {
+        "Algorithm": "DBSCAN (eps=1.4)",
+        "Clusters": 4,
+        "Noise_Points": 8,
+        "Silhouette": 0.4952,
+        "Davies_Bouldin": 0.5786,
+        "Calinski_Harabasz": 16.53
+      }
+    ],
+    "cluster_profiles": [
+      {
+        "Cluster": 0,
+        "Cluster_Label": "กลุ่มจ่ายสม่ำเสมอ (ครบต่อเนื่อง)",
+        "Student_Count": 14,
+        "Students": "01, 02, 07, 08, 10, 11, 13, 14, 17, 18, 21, 23, 24, 26",
+        "payment_count": 6.21,
+        "total_amount": 288.57,
+        "avg_amount": 47.33,
+        "std_amount": 10.66,
+        "avg_payment_hour": 17.17,
+        "active_span_days": 41.21,
+        "qr_valid_rate": 0.96
+      },
+      {
+        "Cluster": 1,
+        "Cluster_Label": "กลุ่มจ่ายกึ่งรวบยอด (จำนวนครั้งน้อย)",
+        "Student_Count": 4,
+        "Students": "03, 04, 05, 25",
+        "payment_count": 2.5,
+        "total_amount": 160.0,
+        "avg_amount": 80.0,
+        "std_amount": 0.0,
+        "avg_payment_hour": 11.81,
+        "active_span_days": 15.0,
+        "qr_valid_rate": 1.0
+      },
+      {
+        "Cluster": 2,
+        "Cluster_Label": "กลุ่มจ่ายรวบยอด (ยอดต่อครั้งสูงมาก)",
+        "Student_Count": 7,
+        "Students": "06, 09, 12, 15, 16, 19, 20",
+        "payment_count": 2.86,
+        "total_amount": 314.29,
+        "avg_amount": 118.57,
+        "std_amount": 47.73,
+        "avg_payment_hour": 19.63,
+        "active_span_days": 32.86,
+        "qr_valid_rate": 1.0
+      },
+      {
+        "Cluster": 3,
+        "Cluster_Label": "กลุ่มยังไม่ชำระ/ค้างติดตาม",
+        "Student_Count": 1,
+        "Students": "22",
+        "payment_count": 0.0,
+        "total_amount": 0.0,
+        "avg_amount": 0.0,
+        "std_amount": 0.0,
+        "avg_payment_hour": 18.0,
+        "active_span_days": 0.0,
+        "qr_valid_rate": 0.0
+      }
+    ]
+  },
+  "transaction_clustering": {
+    "tx_silhouette": 0.5427,
+    "tx_cluster_counts": {
+      "รายการปกติ 40 บ. (โอนช่วงเย็น-ค่ำ)": 100,
+      "รายการโอนรวบยอด (80-120 บ.)": 14,
+      "รายการไม่มี QR (ต้องตรวจซ้ำด้วยตา)": 3
+    }
+  }
+}
