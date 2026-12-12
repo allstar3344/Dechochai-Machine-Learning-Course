@@ -1,6 +1,6 @@
 # ระบบตรวจสอบสลิปเงินห้อง และจัดกลุ่มพฤติกรรมการชำระเงินด้วย Machine Learning (`ML_HW1`)
 
-โครงงานนี้ประยุกต์ใช้กระบวนการวิเคราะห์ข้อมูลและการเรียนรู้ของเครื่องแบบไม่มีผู้สอน (**Unsupervised Machine Learning — Clustering**) ร่วมกับระบบอ่านสลิปโอนเงินอัตโนมัติ (**EMVCo Mini-QR Code + CRC-16 + Tesseract OCR ภาษาไทย/อังกฤษ**) เพื่อแปลงรูปสลิปโอนเงินให้เป็นตารางข้อมูลเชิงโครงสร้าง (`.csv`) และจัดกลุ่มพฤติกรรมการชำระเงินห้องของนักเรียนทั้ง 26 คน
+โครงงานนี้ประยุกต์ใช้กระบวนการวิเคราะห์ข้อมูลและการเรียนรู้ของเครื่องแบบไม่มีผู้สอน (**Unsupervised Machine Learning — Clustering**) ร่วมกับระบบอ่านสลิปโอนเงินอัตโนมัติ (**EMVCo Mini-QR Code + CRC-16 + Tesseract OCR ภาษาไทย/อังกฤษ**) เพื่อแปลงรูปสลิปโอนเงินให้เป็นตารางข้อมูลเชิงโครงสร้าง (`.csv`) และจัดกลุ่มพฤติกรรมการชำระเงินห้องของนักเรียนทั้ง 26 คน โดยอ้างอิงโครงสร้างการจัดเก็บตารางรายเวลาและแนวทางการวิเคราะห์จากชุดข้อมูลตัวอย่าง [Household Electric Power Consumption (Kaggle)](https://www.kaggle.com/datasets/uciml/electric-power-consumption-data-set)
 
 ---
 
@@ -162,3 +162,9 @@ python src/clustering_analysis.py
 python -m streamlit run app.py
 ```
 หรือเปิดไฟล์ [notebooks/slip_clustering_analysis.ipynb](notebooks/slip_clustering_analysis.ipynb) เพื่อดูขั้นตอนการทดลองและผลลัพธ์ทีละเซลล์ได้ทันที
+
+---
+
+## 9. แหล่งข้อมูลอ้างอิง (References)
+- **ชุดข้อมูลอ้างอิงต้นแบบ (Reference Dataset):** [Household Electric Power Consumption (Kaggle / UCI Machine Learning Repository)](https://www.kaggle.com/datasets/uciml/electric-power-consumption-data-set)
+  - **แนวทางการนำมาอ้างอิงและประยุกต์ใช้:** โครงงานนี้นำรูปแบบการจัดโครงสร้างตารางข้อมูลเชิงเวลา (`Date`, `Time` คู่กับคุณลักษณะตัวเลขรายรายการ) รวมถึงลำดับขั้นตอนการเตรียมข้อมูล (จัดการค่าว่าง, เลือกคุณลักษณะ, ปรับมาตราส่วนด้วย `StandardScaler`), การจัดกลุ่มด้วยอัลกอริทึม Clustering, และการประเมินผลมาประยุกต์ใช้กับโจทย์การตรวจสอบและวิเคราะห์พฤติกรรมการโอนเงินห้องจริงในไฟล์ `data/slip_transactions.csv` และ `data/student_payment_summary.csv`
