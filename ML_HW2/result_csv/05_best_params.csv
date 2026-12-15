@@ -1,0 +1,4 @@
+﻿task,cv_folds,n_candidates,criterion,max_depth,min_samples_leaf,min_samples_split,best_cv_f1_macro,tuned_depth,tuned_n_leaves
+bin,5,280,gini,2,1,2,0.8789,2,3
+behavior,3,90,gini,2,1,2,0.5249,2,3
+bank,5,224,gini,4,1,2,0.8796,4,8

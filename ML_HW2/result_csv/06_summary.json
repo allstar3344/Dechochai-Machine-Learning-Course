@@ -1,0 +1,317 @@
+{
+  "tasks": {
+    "bin": {
+      "eval_scope": "Holdout Test (24 rows)",
+      "baseline": {
+        "accuracy": 0.875,
+        "precision_macro": 0.8056,
+        "recall_macro": 0.8474,
+        "f1_macro": 0.8231,
+        "precision_weighted": 0.8866,
+        "recall_weighted": 0.875,
+        "f1_weighted": 0.879,
+        "train_accuracy": 1.0,
+        "depth": 8,
+        "n_leaves": 16
+      },
+      "tuned": {
+        "accuracy": 0.875,
+        "precision_macro": 0.825,
+        "recall_macro": 0.7737,
+        "f1_macro": 0.7949,
+        "precision_weighted": 0.8688,
+        "recall_weighted": 0.875,
+        "f1_weighted": 0.8697,
+        "train_accuracy": 0.9239,
+        "depth": 2,
+        "n_leaves": 3,
+        "params": {
+          "criterion": "gini",
+          "max_depth": 2,
+          "min_samples_leaf": 1,
+          "min_samples_split": 2,
+          "random_state": 42
+        }
+      }
+    },
+    "bank": {
+      "eval_scope": "Holdout Test (24 rows)",
+      "baseline": {
+        "accuracy": 1.0,
+        "precision_macro": 1.0,
+        "recall_macro": 1.0,
+        "f1_macro": 1.0,
+        "precision_weighted": 1.0,
+        "recall_weighted": 1.0,
+        "f1_weighted": 1.0,
+        "train_accuracy": 1.0,
+        "depth": 4,
+        "n_leaves": 8
+      },
+      "tuned": {
+        "accuracy": 1.0,
+        "precision_macro": 1.0,
+        "recall_macro": 1.0,
+        "f1_macro": 1.0,
+        "precision_weighted": 1.0,
+        "recall_weighted": 1.0,
+        "f1_weighted": 1.0,
+        "train_accuracy": 1.0,
+        "depth": 4,
+        "n_leaves": 8,
+        "params": {
+          "criterion": "gini",
+          "max_depth": 4,
+          "min_samples_leaf": 1,
+          "min_samples_split": 2,
+          "random_state": 42
+        }
+      }
+    },
+    "behavior": {
+      "eval_scope": "4-Fold Stratified OOF (25 paid students) + Pre-rule C3 (ID 22)",
+      "baseline": {
+        "accuracy": 0.88,
+        "precision_macro": 0.8111,
+        "recall_macro": 0.8214,
+        "f1_macro": 0.812,
+        "precision_weighted": 0.8893,
+        "recall_weighted": 0.88,
+        "f1_weighted": 0.8821,
+        "depth": 3,
+        "n_leaves": 4,
+        "holdout_5_acc": 1.0
+      },
+      "tuned": {
+        "accuracy": 0.88,
+        "precision_macro": 0.8111,
+        "recall_macro": 0.8214,
+        "f1_macro": 0.812,
+        "precision_weighted": 0.8893,
+        "recall_weighted": 0.88,
+        "f1_weighted": 0.8821,
+        "depth": 2,
+        "n_leaves": 3,
+        "holdout_5_acc": 1.0,
+        "params": {
+          "criterion": "gini",
+          "max_depth": 2,
+          "min_samples_leaf": 1,
+          "min_samples_split": 2,
+          "random_state": 42
+        }
+      }
+    }
+  },
+  "robustness": [
+    {
+      "task": "bin",
+      "check_name": "StratifiedGroupKFold (5-Fold แยกตามนักเรียน)",
+      "model": "baseline",
+      "n_eval": 116,
+      "accuracy": 0.8689,
+      "f1_macro": 0.7912,
+      "detail": "ป้องกันข้อมูลนักเรียนคนเดียวกันปนระหว่าง Train และ Test"
+    },
+    {
+      "task": "bin",
+      "check_name": "StratifiedGroupKFold (5-Fold แยกตามนักเรียน)",
+      "model": "tuned",
+      "n_eval": 116,
+      "accuracy": 0.889,
+      "f1_macro": 0.8114,
+      "detail": "ป้องกันข้อมูลนักเรียนคนเดียวกันปนระหว่าง Train และ Test"
+    },
+    {
+      "task": "bin",
+      "check_name": "Chronological 80/20 Split (ทำนายช่วงท้ายภาคเรียน)",
+      "model": "baseline",
+      "n_eval": 24,
+      "accuracy": 0.9167,
+      "f1_macro": 0.9161,
+      "detail": "ฝึกจาก 92 สลิปแรก ทดสอบ 24 สลิปหลัง (รวบยอดจริง 12 ใบ)"
+    },
+    {
+      "task": "bin",
+      "check_name": "Chronological 80/20 Split (ทำนายช่วงท้ายภาคเรียน)",
+      "model": "tuned",
+      "n_eval": 24,
+      "accuracy": 0.9167,
+      "f1_macro": 0.9161,
+      "detail": "ฝึกจาก 92 สลิปแรก ทดสอบ 24 สลิปหลัง (รวบยอดจริง 12 ใบ)"
+    },
+    {
+      "task": "behavior",
+      "check_name": "Leave-One-Out CV (LOOCV, N=25 คน)",
+      "model": "baseline",
+      "n_eval": 25,
+      "accuracy": 0.76,
+      "f1_macro": 0.6071,
+      "detail": "ทำนายถูก 19/25 คน (+ กฎ C3 สำหรับเลขที่ 22)"
+    },
+    {
+      "task": "behavior",
+      "check_name": "Leave-One-Out CV (LOOCV, N=25 คน)",
+      "model": "tuned",
+      "n_eval": 25,
+      "accuracy": 0.8,
+      "f1_macro": 0.6866,
+      "detail": "ทำนายถูก 20/25 คน (+ กฎ C3 สำหรับเลขที่ 22)"
+    },
+    {
+      "task": "bank",
+      "check_name": "StratifiedGroupKFold (5-Fold แยกตามนักเรียน)",
+      "model": "baseline",
+      "n_eval": 117,
+      "accuracy": 0.7868,
+      "f1_macro": 0.6713,
+      "detail": "ป้องกันโมเดลจำสลิปของนักเรียนคนเดิมหรือธีมมือถือเฉพาะคน"
+    },
+    {
+      "task": "bank",
+      "check_name": "StratifiedGroupKFold (5-Fold แยกตามนักเรียน)",
+      "model": "tuned",
+      "n_eval": 117,
+      "accuracy": 0.8111,
+      "f1_macro": 0.7038,
+      "detail": "ป้องกันโมเดลจำสลิปของนักเรียนคนเดิมหรือธีมมือถือเฉพาะคน"
+    },
+    {
+      "task": "bank",
+      "check_name": "5-Fold Stratified CV Out-of-Fold (N=117)",
+      "model": "tuned",
+      "n_eval": 117,
+      "accuracy": 0.8889,
+      "f1_macro": 0.8319,
+      "detail": "ทำนายถูก 104/117 ใบ (ประเมินทุกสลิปแบบ OOF)"
+    },
+    {
+      "task": "bank",
+      "check_name": "No-QR Holdout Test (ฝึก 114 ใบที่มี QR -> ทดสอบ 3 ใบไร้ QR)",
+      "model": "tuned",
+      "n_eval": 3,
+      "accuracy": 1.0,
+      "f1_macro": 1.0,
+      "detail": "ทายถูก 3/3 ใบที่ไม่มี QR Code"
+    }
+  ],
+  "bank_oof_errors": [
+    {
+      "Slip_No": 3,
+      "Bank": "ธนาคารกสิกรไทย (KBank)",
+      "Actual_Class": "KBank",
+      "Predicted_Class": "Krungthai",
+      "QR_Valid": true
+    },
+    {
+      "Slip_No": 4,
+      "Bank": "ธนาคารกรุงเทพ (BBL)",
+      "Actual_Class": "Other",
+      "Predicted_Class": "KBank",
+      "QR_Valid": true
+    },
+    {
+      "Slip_No": 14,
+      "Bank": "ธนาคารกสิกรไทย (MAKE by KBank)",
+      "Actual_Class": "MAKE",
+      "Predicted_Class": "Krungthai",
+      "QR_Valid": true
+    },
+    {
+      "Slip_No": 15,
+      "Bank": "ธนาคารกสิกรไทย (MAKE by KBank)",
+      "Actual_Class": "MAKE",
+      "Predicted_Class": "Krungthai",
+      "QR_Valid": true
+    },
+    {
+      "Slip_No": 75,
+      "Bank": "TrueMoney Wallet (ผ่านรหัส 025)",
+      "Actual_Class": "Other",
+      "Predicted_Class": "SCB",
+      "QR_Valid": true
+    },
+    {
+      "Slip_No": 78,
+      "Bank": "ธนาคารกรุงเทพ (BBL)",
+      "Actual_Class": "Other",
+      "Predicted_Class": "KBank",
+      "QR_Valid": true
+    },
+    {
+      "Slip_No": 91,
+      "Bank": "ธนาคารกสิกรไทย (KBank)",
+      "Actual_Class": "KBank",
+      "Predicted_Class": "MAKE",
+      "QR_Valid": true
+    },
+    {
+      "Slip_No": 92,
+      "Bank": "ธนาคารกสิกรไทย (MAKE by KBank)",
+      "Actual_Class": "MAKE",
+      "Predicted_Class": "SCB",
+      "QR_Valid": true
+    },
+    {
+      "Slip_No": 93,
+      "Bank": "ธนาคารทหารไทยธนชาต (ttb)",
+      "Actual_Class": "Other",
+      "Predicted_Class": "SCB",
+      "QR_Valid": true
+    },
+    {
+      "Slip_No": 109,
+      "Bank": "ธนาคารออมสิน (GSB)",
+      "Actual_Class": "Other",
+      "Predicted_Class": "KBank",
+      "QR_Valid": true
+    },
+    {
+      "Slip_No": 110,
+      "Bank": "ธนาคารออมสิน (GSB)",
+      "Actual_Class": "Other",
+      "Predicted_Class": "Krungthai",
+      "QR_Valid": true
+    },
+    {
+      "Slip_No": 111,
+      "Bank": "ธนาคารออมสิน (GSB)",
+      "Actual_Class": "Other",
+      "Predicted_Class": "Krungthai",
+      "QR_Valid": true
+    },
+    {
+      "Slip_No": 112,
+      "Bank": "ธนาคารออมสิน (GSB)",
+      "Actual_Class": "Other",
+      "Predicted_Class": "Krungthai",
+      "QR_Valid": true
+    }
+  ],
+  "no_qr_holdout": [
+    {
+      "Slip_No": 12,
+      "Bank_Original": "ธนาคารกรุงไทย (Krungthai)",
+      "Actual_Class": "Krungthai",
+      "Predicted_Class": "Krungthai",
+      "Confidence": 1.0,
+      "Correct": true
+    },
+    {
+      "Slip_No": 95,
+      "Bank_Original": "ธนาคารกรุงไทย (Krungthai)",
+      "Actual_Class": "Krungthai",
+      "Predicted_Class": "Krungthai",
+      "Confidence": 1.0,
+      "Correct": true
+    },
+    {
+      "Slip_No": 97,
+      "Bank_Original": "ธนาคารกรุงไทย (Krungthai)",
+      "Actual_Class": "Krungthai",
+      "Predicted_Class": "Krungthai",
+      "Confidence": 1.0,
+      "Correct": true
+    }
+  ]
+}

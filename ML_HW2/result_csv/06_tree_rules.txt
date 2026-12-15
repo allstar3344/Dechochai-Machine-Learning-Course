@@ -1,0 +1,43 @@
+=== กฎการตัดสินใจ โจทย์ 1: Binary (ปกติ 40 บ. = class 0 vs รวบยอด >40 บ. = class 1) ===
+|--- expected_due_gap <= 60.00
+|   |--- prev_amount <= 60.00
+|   |   |--- class: 0
+|   |--- prev_amount >  60.00
+|   |   |--- class: 1
+|--- expected_due_gap >  60.00
+|   |--- class: 1
+
+=== กฎการตัดสินใจ โจทย์ 2: Multi-class A พฤติกรรม ML_HW1 (Surrogate Model) ===
+Pre-rule Gate: IF payment_count == 0 THEN class C3 (ยังไม่ชำระ/ค้างติดตาม: Student_ID 22)
+ELSE (25 คนที่ชำระแล้ว):
+|--- payment_count <= 4.50
+|   |--- active_span_days <= 27.50
+|   |   |--- class: 1
+|   |--- active_span_days >  27.50
+|   |   |--- class: 2
+|--- payment_count >  4.50
+|   |--- class: 0
+
+=== กฎการตัดสินใจ โจทย์ 3: Multi-class B ธนาคารจากโทนสี/ภาพสลิป ===
+|--- bot_r <= 0.92
+|   |--- pct_purple <= 0.01
+|   |   |--- mid_g <= 0.91
+|   |   |   |--- g_std <= 0.23
+|   |   |   |   |--- class: KBank
+|   |   |   |--- g_std >  0.23
+|   |   |   |   |--- class: Other
+|   |   |--- mid_g >  0.91
+|   |   |   |--- mid_g <= 0.93
+|   |   |   |   |--- class: MAKE
+|   |   |   |--- mid_g >  0.93
+|   |   |   |   |--- class: Other
+|   |--- pct_purple >  0.01
+|   |   |--- bot_g <= 0.48
+|   |   |   |--- class: MAKE
+|   |   |--- bot_g >  0.48
+|   |   |   |--- class: SCB
+|--- bot_r >  0.92
+|   |--- r_mean <= 0.91
+|   |   |--- class: Krungthai
+|   |--- r_mean >  0.91
+|   |   |--- class: Other

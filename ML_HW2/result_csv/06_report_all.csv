@@ -1,0 +1,21 @@
+﻿task,model,eval_scope,class_name,precision,recall,f1_score,support
+bin,baseline,Holdout Test (24),ปกติ (40 บ.),0.9444,0.8947,0.9189,19
+bin,baseline,Holdout Test (24),รวบยอด (>40 บ.),0.6667,0.8,0.7273,5
+bin,tuned,Holdout Test (24),ปกติ (40 บ.),0.9,0.9474,0.9231,19
+bin,tuned,Holdout Test (24),รวบยอด (>40 บ.),0.75,0.6,0.6667,5
+bank,baseline,Holdout Test (24),KBank,1.0,1.0,1.0,6
+bank,baseline,Holdout Test (24),Krungthai,1.0,1.0,1.0,6
+bank,baseline,Holdout Test (24),MAKE,1.0,1.0,1.0,4
+bank,baseline,Holdout Test (24),Other,1.0,1.0,1.0,2
+bank,baseline,Holdout Test (24),SCB,1.0,1.0,1.0,6
+bank,tuned,Holdout Test (24),KBank,1.0,1.0,1.0,6
+bank,tuned,Holdout Test (24),Krungthai,1.0,1.0,1.0,6
+bank,tuned,Holdout Test (24),MAKE,1.0,1.0,1.0,4
+bank,tuned,Holdout Test (24),Other,1.0,1.0,1.0,2
+bank,tuned,Holdout Test (24),SCB,1.0,1.0,1.0,6
+behavior,baseline,4-Fold OOF (25 paid),C0: จ่ายสม่ำเสมอ,1.0,1.0,1.0,14
+behavior,baseline,4-Fold OOF (25 paid),C1: กึ่งรวบยอด,0.6,0.75,0.6667,4
+behavior,baseline,4-Fold OOF (25 paid),C2: รวบยอด,0.8333,0.7143,0.7692,7
+behavior,tuned,4-Fold OOF (25 paid),C0: จ่ายสม่ำเสมอ,1.0,1.0,1.0,14
+behavior,tuned,4-Fold OOF (25 paid),C1: กึ่งรวบยอด,0.6,0.75,0.6667,4
+behavior,tuned,4-Fold OOF (25 paid),C2: รวบยอด,0.8333,0.7143,0.7692,7

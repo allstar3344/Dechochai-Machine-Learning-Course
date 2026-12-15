@@ -1,0 +1,25 @@
+﻿Slip_No,Student_ID,Bank,Actual,Pred_Baseline,Pred_Tuned,Correct_Tuned
+42,10,ธนาคารกสิกรไทย (MAKE by KBank),MAKE,MAKE,MAKE,True
+69,15,ธนาคารกรุงไทย (Krungthai),Krungthai,Krungthai,Krungthai,True
+52,11,ธนาคารไทยพาณิชย์ (SCB),SCB,SCB,SCB,True
+81,18,ธนาคารกรุงไทย (Krungthai),Krungthai,Krungthai,Krungthai,True
+38,9,ธนาคารกสิกรไทย (KBank),KBank,KBank,KBank,True
+77,17,ธนาคารกสิกรไทย (MAKE by KBank),MAKE,MAKE,MAKE,True
+48,11,ธนาคารไทยพาณิชย์ (SCB),SCB,SCB,SCB,True
+110,25,ธนาคารออมสิน (GSB),Other,Other,Other,True
+90,19,ธนาคารไทยพาณิชย์ (SCB),SCB,SCB,SCB,True
+43,10,ธนาคารกสิกรไทย (MAKE by KBank),MAKE,MAKE,MAKE,True
+27,7,ธนาคารออมสิน (GSB),Other,Other,Other,True
+46,11,ธนาคารไทยพาณิชย์ (SCB),SCB,SCB,SCB,True
+66,14,ธนาคารกสิกรไทย (MAKE by KBank),MAKE,MAKE,MAKE,True
+74,16,ธนาคารกรุงไทย (Krungthai),Krungthai,Krungthai,Krungthai,True
+117,26,ธนาคารกรุงไทย (Krungthai),Krungthai,Krungthai,Krungthai,True
+113,26,ธนาคารกรุงไทย (Krungthai),Krungthai,Krungthai,Krungthai,True
+55,12,ธนาคารกสิกรไทย (KBank),KBank,KBank,KBank,True
+33,8,ธนาคารกสิกรไทย (KBank),KBank,KBank,KBank,True
+115,26,ธนาคารกรุงไทย (Krungthai),Krungthai,Krungthai,Krungthai,True
+34,8,ธนาคารกสิกรไทย (KBank),KBank,KBank,KBank,True
+104,23,ธนาคารไทยพาณิชย์ (SCB),SCB,SCB,SCB,True
+50,11,ธนาคารไทยพาณิชย์ (SCB),SCB,SCB,SCB,True
+61,13,ธนาคารกสิกรไทย (KBank),KBank,KBank,KBank,True
+60,13,ธนาคารกสิกรไทย (KBank),KBank,KBank,KBank,True

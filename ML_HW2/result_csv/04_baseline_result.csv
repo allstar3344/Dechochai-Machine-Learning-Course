@@ -1,0 +1,4 @@
+﻿task,model,depth,n_leaves,train_accuracy,train_f1_macro,test_accuracy,test_f1_macro,cv4_full_accuracy,cv4_full_f1_macro
+bin,baseline,8,16,1.0,1.0,0.875,0.8231,,
+behavior,baseline,3,4,1.0,1.0,1.0,1.0,0.881,0.7778
+bank,baseline,4,8,1.0,1.0,1.0,1.0,,

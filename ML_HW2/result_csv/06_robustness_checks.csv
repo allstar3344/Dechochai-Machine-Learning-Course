@@ -1,0 +1,11 @@
+﻿task,check_name,model,n_eval,accuracy,f1_macro,detail
+bin,StratifiedGroupKFold (5-Fold แยกตามนักเรียน),baseline,116,0.8689,0.7912,ป้องกันข้อมูลนักเรียนคนเดียวกันปนระหว่าง Train และ Test
+bin,StratifiedGroupKFold (5-Fold แยกตามนักเรียน),tuned,116,0.889,0.8114,ป้องกันข้อมูลนักเรียนคนเดียวกันปนระหว่าง Train และ Test
+bin,Chronological 80/20 Split (ทำนายช่วงท้ายภาคเรียน),baseline,24,0.9167,0.9161,ฝึกจาก 92 สลิปแรก ทดสอบ 24 สลิปหลัง (รวบยอดจริง 12 ใบ)
+bin,Chronological 80/20 Split (ทำนายช่วงท้ายภาคเรียน),tuned,24,0.9167,0.9161,ฝึกจาก 92 สลิปแรก ทดสอบ 24 สลิปหลัง (รวบยอดจริง 12 ใบ)
+behavior,"Leave-One-Out CV (LOOCV, N=25 คน)",baseline,25,0.76,0.6071,ทำนายถูก 19/25 คน (+ กฎ C3 สำหรับเลขที่ 22)
+behavior,"Leave-One-Out CV (LOOCV, N=25 คน)",tuned,25,0.8,0.6866,ทำนายถูก 20/25 คน (+ กฎ C3 สำหรับเลขที่ 22)
+bank,StratifiedGroupKFold (5-Fold แยกตามนักเรียน),baseline,117,0.7868,0.6713,ป้องกันโมเดลจำสลิปของนักเรียนคนเดิมหรือธีมมือถือเฉพาะคน
+bank,StratifiedGroupKFold (5-Fold แยกตามนักเรียน),tuned,117,0.8111,0.7038,ป้องกันโมเดลจำสลิปของนักเรียนคนเดิมหรือธีมมือถือเฉพาะคน
+bank,5-Fold Stratified CV Out-of-Fold (N=117),tuned,117,0.8889,0.8319,ทำนายถูก 104/117 ใบ (ประเมินทุกสลิปแบบ OOF)
+bank,No-QR Holdout Test (ฝึก 114 ใบที่มี QR -> ทดสอบ 3 ใบไร้ QR),tuned,3,1.0,1.0,ทายถูก 3/3 ใบที่ไม่มี QR Code

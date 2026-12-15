@@ -1,0 +1,12 @@
+﻿task,class_key,class_name,total_count,train_count,test_count,pct_of_task,note
+bin,0,ปกติ (40 บ.),90,71,19,77.59,ข้อมูลรายสลิป (หลังตัด Slip_No=91 ที่ขาด Amount)
+bin,1,รวบยอด (>40 บ.),26,21,5,22.41,ข้อมูลรายสลิป (หลังตัด Slip_No=91 ที่ขาด Amount)
+behavior,0,C0: จ่ายสม่ำเสมอ,14,11,3,53.85,ใช้ฝึก Surrogate Decision Tree + 4-Fold CV / LOOCV
+behavior,1,C1: กึ่งรวบยอด,4,3,1,15.38,ใช้ฝึก Surrogate Decision Tree + 4-Fold CV / LOOCV
+behavior,2,C2: รวบยอด,7,6,1,26.92,ใช้ฝึก Surrogate Decision Tree + 4-Fold CV / LOOCV
+behavior,3,C3: ยังไม่ชำระ/ค้างติดตาม (Pre-rule Gate),1,0,0,3.85,แยกด้วยกฎ payment_count == 0 (มี 1 คนจึงไม่นำเข้า Stratified Split)
+bank,KBank,KBank,29,23,6,24.79,"5 คลาสจากสีและโครงสร้างภาพ (Other = GSB 6, ttb 3, BBL 2, TrueMoney 1)"
+bank,Krungthai,Krungthai,29,23,6,24.79,"5 คลาสจากสีและโครงสร้างภาพ (Other = GSB 6, ttb 3, BBL 2, TrueMoney 1)"
+bank,MAKE,MAKE,19,15,4,16.24,"5 คลาสจากสีและโครงสร้างภาพ (Other = GSB 6, ttb 3, BBL 2, TrueMoney 1)"
+bank,Other,Other,12,10,2,10.26,"5 คลาสจากสีและโครงสร้างภาพ (Other = GSB 6, ttb 3, BBL 2, TrueMoney 1)"
+bank,SCB,SCB,28,22,6,23.93,"5 คลาสจากสีและโครงสร้างภาพ (Other = GSB 6, ttb 3, BBL 2, TrueMoney 1)"
