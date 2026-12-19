@@ -1,13 +1,13 @@
 """
-ขั้นตอนที่ 5: ปรับจูนไฮเปอร์พารามิเตอร์ของ Decision Tree ด้วย GridSearchCV
-สามารถรันไฟล์นี้เดี่ยว ๆ ได้ด้วยคำสั่ง: python fine_tune.py
+ขั้นตอนที่ 5: ปรับค่าพารามิเตอร์ของ Decision Tree ด้วย GridSearchCV
+สามารถรันไฟล์นี้เดี่ยว ๆ ได้ด้วยคำสั่ง: python src/tune_model.py
 
 หน้าที่หลัก:
 1. ค้นหาชุดพารามิเตอร์ที่เหมาะสมที่สุด (criterion, max_depth, min_samples_leaf, min_samples_split)
    ด้วย GridSearchCV (StratifiedKFold) สำหรับทั้ง 3 โจทย์ โดยใช้คะแนน F1-score (Macro) เป็นเกณฑ์หลัก
 2. สร้างกราฟ Depth Curve (Accuracy/F1 บนชุด Train เทียบกับ CV) เพื่อวิเคราะห์จุดสมดุลป้องกัน Overfitting
-3. บันทึกตารางผลจูน (result_csv/05_*.csv), รูปกราฟและรูปต้นไม้ที่ดีที่สุด (result_plot/05_*.png)
-   และโมเดลที่ดีที่สุด (model/dt_best_*.pkl)
+3. บันทึกตารางผลจูน (outputs/tables/05_*.csv), รูปกราฟและรูปต้นไม้ที่ดีที่สุด (outputs/figures/05_*.png)
+   และโมเดลที่ดีที่สุด (outputs/models/dt_best_*.pkl)
 """
 
 # ==============================================================================
@@ -15,6 +15,7 @@
 # ==============================================================================
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 from typing import Any, Dict, List
 
@@ -25,9 +26,13 @@ import pandas as pd
 from sklearn.model_selection import GridSearchCV, StratifiedKFold, cross_validate
 from sklearn.tree import DecisionTreeClassifier, plot_tree
 
-import decision_tree
-import preprocess
-from config import (
+# เพิ่มโฟลเดอร์ ML_HW2 เข้าสู่ sys.path เพื่อให้รันสคริปต์นี้โดยตรงได้
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from src import prepare_data, train_model
+from src.config import (
     BEH_CLASS_NAMES,
     BEH_FEATURES,
     CSV_DIR,
@@ -206,9 +211,9 @@ def plot_all_feature_importances(imp_df: pd.DataFrame, out_path: Path) -> None:
     )
 
     panel_meta = [
-        ("bin", "โจทย์ 1: Binary (ปกติ vs รวบยอด)", "#3182CE"),
-        ("behavior", "โจทย์ 2: Multi-A (พฤติกรรมผู้จ่าย)", "#38A169"),
-        ("bank", "โจทย์ 3: Multi-B (ธนาคารจากสีภาพ)", "#805AD5"),
+        ("bin", "1. ปกติ vs รวบยอด", "#3182CE"),
+        ("behavior", "2. พฤติกรรมผู้โอน", "#38A169"),
+        ("bank", "3. ธนาคารจากภาพ", "#805AD5"),
     ]
     for ax, (tid, title, color) in zip(axes, panel_meta):
         sub = imp_df[(imp_df["task"] == tid) & (imp_df["importance"] > 0)].head(8)
@@ -237,17 +242,17 @@ def main() -> None:
     ensure_dirs()
 
     if not (MODEL_DIR / "dt_base_bin.pkl").exists():
-        decision_tree.main()
+        train_model.main()
 
     cv_splits_map = {"bin": 5, "behavior": 3, "bank": 5}
     best_param_rows: List[Dict[str, Any]] = []
     imp_rows: List[Dict[str, Any]] = []
     depth_curves: List[pd.DataFrame] = []
 
-    print("=== ขั้นตอนที่ 5: ปรับจูนไฮเปอร์พารามิเตอร์ด้วย GridSearchCV ===")
+    print("=== ขั้นตอนที่ 5: ปรับค่าพารามิเตอร์ด้วย GridSearchCV ===")
     for task_id in ("bin", "behavior", "bank"):
         spec = TASK_SPECS[task_id]
-        X_train, X_test, y_train, y_test = preprocess.load_task_splits(task_id)
+        X_train, X_test, y_train, y_test = prepare_data.load_task_splits(task_id)
 
         gs = run_grid_search_for_task(task_id, X_train, y_train, n_splits=cv_splits_map[task_id])
         best_model: DecisionTreeClassifier = gs.best_estimator_
@@ -270,7 +275,7 @@ def main() -> None:
 
         joblib.dump(best_model, MODEL_DIR / f"dt_best_{task_id}.pkl")
 
-        # สำหรับโจทย์ 2 (Surrogate Model) ฝึกโมเดลด้วย best_params บนทั้ง 25 คนที่จ่ายแล้ว เพื่อสกัดกฎการตัดสินใจที่สมบูรณ์
+        # สำหรับโจทย์ 2 ฝึกโมเดลด้วย best_params บนทั้ง 25 คนที่จ่ายแล้ว เพื่อสกัดกฎการตัดสินใจที่สมบูรณ์
         rule_model = best_model
         if task_id == "behavior":
             full_beh = pd.read_csv(CSV_DIR / "full_behavior.csv", encoding="utf-8-sig")
@@ -334,8 +339,8 @@ def main() -> None:
                 BEH_FEATURES,
                 BEH_CLASS_NAMES,
                 PLOT_DIR / "05_best_tree_behavior.png",
-                "Best Surrogate Decision Tree — โจทย์ 2: ถอดรหัสกฎกลุ่มพฤติกรรม ML_HW1 (N=25)",
-                subtitle="กฎหน้าด่าน (Pre-rule Gate): หาก payment_count == 0 -> C3: ยังไม่ชำระ/ค้างติดตาม (1 คน: เลขที่ 22)",
+                "Decision Tree หลังปรับค่า — กลุ่มพฤติกรรมผู้โอน (N=25)",
+                subtitle="หมายเหตุ: หาก payment_count == 0 จะจัดเป็น C3: ยังไม่ชำระ/ค้างติดตาม (เลขที่ 22)",
                 figsize=(14, 7.2),
                 fontsize=10,
             )
@@ -363,7 +368,7 @@ def main() -> None:
     imp_df.to_csv(CSV_DIR / "05_best_feature_importance.csv", index=False, encoding="utf-8-sig")
     plot_all_feature_importances(imp_df, PLOT_DIR / "05_best_feature_importance.png")
 
-    print("บันทึกผลปรับจูน 05_*.csv, กราฟ 05_*.png และ model/dt_best_*.pkl เรียบร้อย")
+    print("บันทึกผลปรับจูน outputs/tables/05_*.csv, กราฟ 05_*.png และ outputs/models/dt_best_*.pkl เรียบร้อย")
 
 
 if __name__ == "__main__":

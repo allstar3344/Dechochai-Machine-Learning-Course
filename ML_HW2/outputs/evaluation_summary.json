@@ -69,7 +69,7 @@
       }
     },
     "behavior": {
-      "eval_scope": "4-Fold Stratified OOF (25 paid students) + Pre-rule C3 (ID 22)",
+      "eval_scope": "4-Fold Stratified OOF (25 paid students) + C3 rule (ID 22)",
       "baseline": {
         "accuracy": 0.88,
         "precision_macro": 0.8111,

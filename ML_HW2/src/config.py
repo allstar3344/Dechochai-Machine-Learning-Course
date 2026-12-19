@@ -1,8 +1,8 @@
 """
-ไฟล์ตั้งค่ากลางของโครงงาน ML_HW2 (ใบงานที่ 3: การจำแนกประเภทข้อมูลด้วย Decision Tree)
+ไฟล์ตั้งค่ากลางของโครงงาน ML_HW2 (การจำแนกข้อมูลสลิปเงินห้องด้วย Decision Tree)
 
 ส่วนประกอบหลักของไฟล์นี้:
-1. พาธของโฟลเดอร์ข้อมูล (data/), ผลลัพธ์ CSV (result_csv/), กราฟ (result_plot/) และโมเดล (model/)
+1. พาธของโฟลเดอร์ข้อมูล (data/), ผลลัพธ์มาตรฐาน (outputs/tables/, outputs/figures/, outputs/models/)
 2. รายชื่อฟีเจอร์ ป้ายกำกับ (Class Labels) และพจนานุกรมแปลงกลุ่มธนาคารสำหรับทั้ง 3 โจทย์ย่อย
 3. ฟังก์ชันช่วยจัดรูปแบบรหัสธนาคาร ตั้งค่า Console UTF-8 และฟอนต์ภาษาไทยสำหรับ Matplotlib
 """
@@ -22,12 +22,18 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-# พาธโฟลเดอร์หลักของ ML_HW2
-BASE_DIR = Path(__file__).resolve().parent
+# พาธโฟลเดอร์ src/ และโฟลเดอร์หลักของ ML_HW2
+SRC_DIR = Path(__file__).resolve().parent
+BASE_DIR = SRC_DIR.parent
 DATA_DIR = BASE_DIR / "data"
-CSV_DIR = BASE_DIR / "result_csv"
-PLOT_DIR = BASE_DIR / "result_plot"
-MODEL_DIR = BASE_DIR / "model"
+OUTPUT_DIR = BASE_DIR / "outputs"
+CSV_DIR = OUTPUT_DIR / "tables"
+PLOT_DIR = OUTPUT_DIR / "figures"
+MODEL_DIR = OUTPUT_DIR / "models"
+
+# ไฟล์ผลลัพธ์สรุประดับโฟลเดอร์ outputs/
+EVAL_SUMMARY_JSON = OUTPUT_DIR / "evaluation_summary.json"
+TREE_RULES_TXT = OUTPUT_DIR / "tree_rules.txt"
 
 # พาธไฟล์ข้อมูลตั้งต้นจากงานแรก (ML_HW1) และโฟลเดอร์สลิปบนเครื่องผู้ใช้ (ใช้สกัดค่าสี/ขอบเท่านั้น)
 ML_HW1_DATA_DIR = BASE_DIR.parent / "ML_HW1" / "data"
@@ -44,7 +50,7 @@ RANDOM_STATE = 42
 
 
 # ==============================================================================
-# ส่วนที่ 2: นิยามฟีเจอร์และคลาสเป้าหมายสำหรับทั้ง 3 โจทย์ (Binary + Multi-class A & B)
+# ส่วนที่ 2: กำหนดฟีเจอร์และคลาสเป้าหมายสำหรับทั้ง 3 โจทย์
 # ==============================================================================
 # โจทย์ที่ 1 (Binary Classification): ทำนายรูปแบบการโอนรายใบ (ปกติ 40 บ. vs รวบยอด >40 บ.)
 BIN_FEATURES = [
@@ -65,7 +71,7 @@ BIN_FEATURES = [
 ]
 BIN_CLASS_NAMES = ["ปกติ (40 บ.)", "รวบยอด (>40 บ.)"]
 
-# โจทย์ที่ 2 (Multi-class A - Surrogate Model): ถอดรหัสกลุ่มพฤติกรรมจาก ML_HW1 (25 คนที่จ่ายแล้ว)
+# โจทย์ที่ 2: จำแนกกลุ่มพฤติกรรมผู้โอนจาก ML_HW1 (25 คนที่จ่ายแล้ว)
 BEH_FEATURES = [
     "payment_count",     # จำนวนครั้งที่โอนเงินเข้าห้อง
     "total_amount",      # ยอดเงินรวมที่ชำระทั้งหมด (บาท)
@@ -77,7 +83,7 @@ BEH_FEATURES = [
 ]
 BEH_CLASS_NAMES = ["C0: จ่ายสม่ำเสมอ", "C1: กึ่งรวบยอด", "C2: รวบยอด"]
 
-# โจทย์ที่ 3 (Multi-class B - Image Visual Features): จำแนกธนาคารจากโทนสี/ขอบ 28 ฟีเจอร์ (5 คลาส)
+# โจทย์ที่ 3: จำแนกธนาคารจากค่าสีและขอบภาพสลิป 28 ฟีเจอร์ (5 กลุ่ม)
 BANK_FEATURES = [
     "r_mean", "g_mean", "b_mean",         # ค่าเฉลี่ยสีแดง เขียว น้ำเงินทั้งภาพ
     "r_std", "g_std", "b_std",            # ส่วนเบี่ยงเบนมาตรฐานสี RGB
@@ -109,12 +115,12 @@ BANK_CLASS_MAP: Dict[str, str] = {
 }
 BANK_CLASSES = ["KBank", "Krungthai", "MAKE", "Other", "SCB"]
 
-# สเปกกลางของทั้ง 3 โจทย์ เพื่อใช้ร่วมกันอย่างเป็นระบบในสคริปต์ฝึก ปรับจูน และประเมินผล
+# ค่ากลางของทั้ง 3 โจทย์ เพื่อใช้ร่วมกันในไฟล์เตรียมข้อมูล ฝึก และประเมินผล
 TASK_SPECS: Dict[str, Dict[str, Any]] = {
     "bin": {
         "task_id": "bin",
         "title": "Binary: รูปแบบการโอน (ปกติ 40 บ. vs รวบยอด >40 บ.)",
-        "short_label": "Binary (ปกติ vs รวบยอด)",
+        "short_label": "ปกติ vs รวบยอด",
         "features": BIN_FEATURES,
         "target_col": "y_bin",
         "class_values": [0, 1],
@@ -125,8 +131,8 @@ TASK_SPECS: Dict[str, Dict[str, Any]] = {
     },
     "behavior": {
         "task_id": "behavior",
-        "title": "Multi-class A: กลุ่มพฤติกรรม ML_HW1 (Surrogate Tree, 3 คลาสที่จ่ายแล้ว)",
-        "short_label": "Multi-class A (พฤติกรรมผู้จ่าย)",
+        "title": "Multi-class: กลุ่มพฤติกรรมผู้โอน (3 กลุ่มที่จ่ายแล้ว)",
+        "short_label": "พฤติกรรมผู้โอน",
         "features": BEH_FEATURES,
         "target_col": "Cluster",
         "class_values": [0, 1, 2],
@@ -137,8 +143,8 @@ TASK_SPECS: Dict[str, Dict[str, Any]] = {
     },
     "bank": {
         "task_id": "bank",
-        "title": "Multi-class B: ธนาคารจากโทนสี/ภาพสลิป (5 คลาส)",
-        "short_label": "Multi-class B (ธนาคารจากสีภาพ)",
+        "title": "Multi-class: ธนาคารจากสีภาพสลิป (5 กลุ่ม)",
+        "short_label": "ธนาคารจากภาพ",
         "features": BANK_FEATURES,
         "target_col": "Bank_Class",
         "class_values": BANK_CLASSES,
@@ -155,7 +161,7 @@ TASK_SPECS: Dict[str, Dict[str, Any]] = {
 # ==============================================================================
 def ensure_dirs() -> None:
     """สร้างโฟลเดอร์ย่อยที่จำเป็นของโปรเจกต์ ML_HW2 หากยังไม่มีอยู่"""
-    for folder in (DATA_DIR, CSV_DIR, PLOT_DIR, MODEL_DIR, BASE_DIR / "notebooks"):
+    for folder in (DATA_DIR, OUTPUT_DIR, CSV_DIR, PLOT_DIR, MODEL_DIR, BASE_DIR / "notebooks"):
         folder.mkdir(parents=True, exist_ok=True)
 
 

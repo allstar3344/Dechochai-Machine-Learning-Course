@@ -1,12 +1,12 @@
 """
-ขั้นตอนที่ 2: สร้างผังงานระบบ (System Flowchart) และกราฟสำรวจข้อมูลเบื้องต้น (EDA)
-สามารถรันไฟล์นี้เดี่ยว ๆ ได้ด้วยคำสั่ง: python plot_data.py
+ขั้นตอนที่ 3: สร้างผังงานระบบและกราฟสำรวจข้อมูลเบื้องต้น (EDA)
+สามารถรันไฟล์นี้เดี่ยว ๆ ได้ด้วยคำสั่ง: python src/plot_charts.py
 
-กราฟที่สร้างในโฟลเดอร์ result_plot/:
-1. 00_system_flowchart.png     : ผังงานกระบวนการจำแนกประเภทข้อมูลตั้งแต่ต้นจนจบ
+กราฟที่สร้างในโฟลเดอร์ outputs/figures/:
+1. 00_system_flowchart.png     : ผังงานขั้นตอนการทำงานของระบบ ML_HW2
 2. 02_eda_binary_payment.png   : สำรวจข้อมูลโจทย์ที่ 1 (ปกติ 40 บ. vs รวบยอด >40 บ.)
 3. 02_eda_behavior_clusters.png: สำรวจข้อมูลโจทย์ที่ 2 (กลุ่มพฤติกรรม C0-C3 จาก ML_HW1)
-4. 02_eda_multiclass_bank.png  : สำรวจข้อมูลโจทย์ที่ 3 (ธนาคาร 5 คลาส โทนสีภาพ และสหสัมพันธ์ฟีเจอร์)
+4. 02_eda_multiclass_bank.png  : สำรวจข้อมูลโจทย์ที่ 3 (ธนาคาร 5 กลุ่ม ค่าสีภาพ และสหสัมพันธ์ตัวแปร)
 """
 
 # ==============================================================================
@@ -14,6 +14,7 @@
 # ==============================================================================
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 import matplotlib.patches as mpatches
@@ -22,8 +23,13 @@ import numpy as np
 import pandas as pd
 import seaborn as sns
 
-import preprocess
-from config import (
+# เพิ่มโฟลเดอร์ ML_HW2 เข้าสู่ sys.path เพื่อให้รันสคริปต์นี้โดยตรงได้
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from src import prepare_data
+from src.config import (
     BANK_CLASSES,
     BEH_CLASS_NAMES,
     BIN_CLASS_NAMES,
@@ -96,8 +102,8 @@ def plot_system_flowchart(out_path: Path) -> None:
         66,
         28,
         20,
-        "2. เตรียมข้อมูล (Preprocess)",
-        "ตัด Leakage/ขนาดภาพ • Train-only Median\nทดสอบ Scale Invariance • แบ่ง 80/20",
+        "2. เตรียมข้อมูลและแบ่งชุด",
+        "ตัดคอลัมน์เฉลยและขนาดภาพ • แทนค่าว่างด้วย Median\nตรวจ StandardScaler • แบ่ง 80/20",
         "#E6FFFA",
         "#319795",
     )
@@ -106,8 +112,8 @@ def plot_system_flowchart(out_path: Path) -> None:
         66,
         28,
         20,
-        "3. โจทย์จำแนก 3 รูปแบบ (Option C)",
-        "• Binary: ปกติ (40 บ.) vs รวบยอด (>40 บ.)\n• Multi-A: พฤติกรรม C0..C2 (+Gate C3)\n• Multi-B: ธนาคาร 5 คลาสจากสีภาพ",
+        "3. แบ่งโจทย์จำแนก 3 แบบ",
+        "• ปกติ (40 บ.) vs รวบยอด (>40 บ.)\n• กลุ่มพฤติกรรม C0..C2 (แยก C3)\n• ธนาคาร 5 กลุ่มจากสีภาพ",
         "#FEFCBF",
         "#D69E2E",
     )
@@ -141,7 +147,7 @@ def plot_system_flowchart(out_path: Path) -> None:
         36,
         28,
         20,
-        "6. ประเมินผล & ทดสอบความทนทาน",
+        "6. ประเมินผลและทดสอบเพิ่มเติม",
         "Accuracy, Precision, Recall, F1, CM\n+ GroupKFold / Chrono / LOOCV / No-QR",
         "#FFF5F5",
         "#E53E3E",
@@ -151,14 +157,14 @@ def plot_system_flowchart(out_path: Path) -> None:
     draw_arrow(68.2, 46, 64.8, 46)
     draw_arrow(35.2, 46, 31.8, 46)
 
-    # แถวล่าง: บันทึกและเผยแพร่
+    # แถวล่าง: บันทึกและแสดงผล
     draw_box(
         16,
         8,
         68,
         18,
-        "7. บันทึกผลลัพธ์และเผยแพร่ (Artifacts & GitHub)",
-        "บันทึกโมเดล (.pkl), ตารางสรุป (result_csv/*.csv), กราฟ (result_plot/*.png),\nกฎ If-Else (06_tree_rules.txt), Jupyter Notebook และ README.md บน GitHub",
+        "7. บันทึกผลลัพธ์และแสดงผล",
+        "บันทึกโมเดล (outputs/models/), ตาราง, กราฟ,\nไฟล์สรุป, Notebook และเว็บ Streamlit (app.py)",
         "#EDF2F7",
         "#2B6CB0",
     )
@@ -238,7 +244,7 @@ def plot_eda_behavior_clusters(summary_df: pd.DataFrame, out_path: Path) -> None
     setup_thai_matplotlib()
     fig, axes = plt.subplots(1, 2, figsize=(13.5, 5.2))
     fig.suptitle(
-        "สำรวจข้อมูลโจทย์ที่ 2 (Multi-class A): กลุ่มพฤติกรรมการชำระเงิน 26 คนจาก ML_HW1",
+        "สำรวจข้อมูล: กลุ่มพฤติกรรมการชำระเงิน 26 คน (จาก ML_HW1)",
         fontsize=14,
         fontweight="bold",
         y=1.02,
@@ -250,7 +256,7 @@ def plot_eda_behavior_clusters(summary_df: pd.DataFrame, out_path: Path) -> None
         "C0: จ่ายสม่ำเสมอ",
         "C1: กึ่งรวบยอด",
         "C2: รวบยอด",
-        "C3: ยังไม่ชำระ\n(Pre-rule)",
+        "C3: ยังไม่ชำระ",
     ]
     counts = summary_df["Cluster"].value_counts().reindex([0, 1, 2, 3], fill_value=0)
     colors = ["#38A169", "#3182CE", "#D69E2E", "#E53E3E"]
@@ -292,7 +298,7 @@ def plot_eda_multiclass_bank(full_bank: pd.DataFrame, full_bin: pd.DataFrame, ou
     setup_thai_matplotlib()
     fig, axes = plt.subplots(1, 3, figsize=(18, 5.6))
     fig.suptitle(
-        "สำรวจข้อมูลโจทย์ที่ 3 (Multi-class B) และความสัมพันธ์ของคุณลักษณะหลัก",
+        "สำรวจข้อมูล: สลิปตามธนาคาร 5 กลุ่มและความสัมพันธ์ของตัวแปร",
         fontsize=14,
         fontweight="bold",
         y=1.02,
@@ -369,12 +375,12 @@ def plot_eda_multiclass_bank(full_bank: pd.DataFrame, full_bin: pd.DataFrame, ou
 # ส่วนที่ 4: รันการสร้างภาพทั้งหมด
 # ==============================================================================
 def main() -> None:
-    """จุดเริ่มต้นขั้นตอนที่ 2: วาดผังงานระบบและกราฟ EDA ทั้งหมด"""
+    """จุดเริ่มต้นขั้นตอนที่ 3: วาดผังงานระบบและกราฟ EDA ทั้งหมด"""
     configure_console_utf8()
     ensure_dirs()
 
     if not (CSV_DIR / "full_bin.csv").exists() or not (CSV_DIR / "full_bank.csv").exists():
-        preprocess.main()
+        prepare_data.main()
 
     full_bin = pd.read_csv(CSV_DIR / "full_bin.csv", encoding="utf-8-sig")
     full_bank = pd.read_csv(CSV_DIR / "full_bank.csv", encoding="utf-8-sig")
@@ -385,7 +391,7 @@ def main() -> None:
     plot_eda_behavior_clusters(summary_df, PLOT_DIR / "02_eda_behavior_clusters.png")
     plot_eda_multiclass_bank(full_bank, full_bin, PLOT_DIR / "02_eda_multiclass_bank.png")
 
-    print("=== ขั้นตอนที่ 2: สร้างผังงานและกราฟสำรวจข้อมูล (Plot EDA) ===")
+    print("=== ขั้นตอนที่ 3: สร้างผังงานและกราฟสำรวจข้อมูล ===")
     for name in (
         "00_system_flowchart.png",
         "02_eda_binary_payment.png",

@@ -26,8 +26,12 @@ tessdata/
 !ML_HW1/outputs/
 !ML_HW1/outputs/figures/
 !ML_HW1/outputs/figures/*.png
-!ML_HW2/result_plot/
-!ML_HW2/result_plot/*.png
+!ML_HW2/outputs/
+!ML_HW2/outputs/figures/
+!ML_HW2/outputs/figures/*.png
 !outputs/
 !outputs/figures/
 !outputs/figures/*.png
+
+# ไฟล์ทางลัดสำหรับรันในเครื่อง (ไม่อัปโหลดขึ้น GitHub)
+*.bat

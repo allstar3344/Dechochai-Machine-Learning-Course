@@ -1,13 +1,13 @@
 """
 ขั้นตอนที่ 1: โหลดข้อมูลจาก ML_HW1 และสกัดคุณลักษณะเชิงสี/โครงสร้างภาพ (Numeric Visual Features)
-สามารถรันไฟล์นี้เดี่ยว ๆ ได้ด้วยคำสั่ง: python load_data.py [--reextract]
+สามารถรันไฟล์นี้เดี่ยว ๆ ได้ด้วยคำสั่ง: python src/data_loader.py [--reextract]
 
 หน้าที่หลัก:
 1. คัดลอกไฟล์ CSV ต้นทางจาก ML_HW1/data (ถ้ามีในเครื่องและยังไม่มีใน ML_HW2/data)
 2. หากยังไม่มี data/slip_image_features.csv (หรือระบุ --reextract) จะอ่านรูปสลิปจริงทั้ง 117 ใบ
    ด้วย Pillow (PIL) เพื่อสกัดฟีเจอร์ตัวเลขล้วน 28 ตัว (ค่าเฉลี่ยสี RGB/HSV, สีหัว-กลาง-ท้าย,
    สัดส่วนโทนสีธนาคาร และความหนาแน่นขอบภาพ) โดยไม่เก็บรูปภาพ ชื่อบุคคล หรือข้อมูลส่วนบุคคลเพิ่ม
-3. บันทึกตารางสรุปภาพรวมข้อมูลลง result_csv/01_data_summary.csv และ 01_data_head.csv
+3. บันทึกตารางสรุปภาพรวมข้อมูลลง outputs/tables/01_data_summary.csv และ 01_data_head.csv
 """
 
 # ==============================================================================
@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import shutil
+import sys
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
@@ -24,7 +25,12 @@ import numpy as np
 import pandas as pd
 from PIL import Image, ImageOps
 
-from config import (
+# เพิ่มโฟลเดอร์ ML_HW2 เข้าสู่ sys.path เพื่อให้รันสคริปต์นี้โดยตรงได้
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from src.config import (
     BANK_CLASS_MAP,
     BANK_FEATURES,
     CSV_DIR,
@@ -52,14 +58,14 @@ def sync_baseline_csvs_from_hw1() -> None:
         src = ML_HW1_DATA_DIR / fname
         if not dst.exists() and src.exists():
             shutil.copy2(src, dst)
-            print(f"[load_data] คัดลอก {fname} จาก ML_HW1 สำเร็จ")
+            print(f"[data_loader] คัดลอก {fname} จาก ML_HW1 สำเร็จ")
         if not dst.exists():
             raise FileNotFoundError(f"ไม่พบไฟล์ข้อมูลตั้งต้น: {dst}")
 
 
-def extract_single_slip_visual_features(image_path: Path) -> Dict[str, float]:
+def extract_single_slip_visual_features(image_path: Path | Any) -> Dict[str, float]:
     """
-    สกัดคุณลักษณะตัวเลขล้วน 28 ค่าจากรูปภาพสลิป 1 ใบ (ไม่พึ่งพาความกว้าง/สูงดิบของหน้าจอมือถือ)
+    สกัดคุณลักษณะตัวเลขล้วน 28 ค่าจากรูปภาพสลิป 1 ใบ (รองรับทั้ง Path และ BytesIO จากเว็บ)
 
     หมายเหตุ:
     - ใช้ ImageOps.exif_transpose ร่วมกับ Pillow เพื่อให้เปิดพาธภาษาไทยบน Windows และไฟล์ .webp ได้สมบูรณ์
@@ -133,7 +139,7 @@ def build_or_load_image_features(
     if IMAGE_FEATURES_CSV.exists() and not reextract:
         feat_df = pd.read_csv(IMAGE_FEATURES_CSV, encoding="utf-8-sig")
         print(
-            f"[load_data] โหลดฟีเจอร์ภาพสลิปสำเร็จจาก {IMAGE_FEATURES_CSV.name} "
+            f"[data_loader] โหลดฟีเจอร์ภาพสลิปสำเร็จจาก {IMAGE_FEATURES_CSV.name} "
             f"({len(feat_df)} แถว, ไม่ต้องใช้ไฟล์ภาพต้นฉบับ)"
         )
         return feat_df
@@ -173,7 +179,7 @@ def build_or_load_image_features(
     feat_df = pd.DataFrame(records)
     # บันทึกเฉพาะคอลัมน์ตัวเลขและป้ายธนาคาร ไม่มีชื่อนักเรียน ชื่อไฟล์ หรือแฮชภาพ
     feat_df.to_csv(IMAGE_FEATURES_CSV, index=False, encoding="utf-8-sig")
-    print(f"[load_data] สกัดฟีเจอร์ภาพใหม่ {len(feat_df)} ใบ x {len(BANK_FEATURES)} ฟีเจอร์ -> {IMAGE_FEATURES_CSV.name}")
+    print(f"[data_loader] สกัดฟีเจอร์ภาพใหม่ {len(feat_df)} ใบ x {len(BANK_FEATURES)} ฟีเจอร์ -> {IMAGE_FEATURES_CSV.name}")
     return feat_df
 
 
@@ -197,7 +203,7 @@ def load_all_raw_tables() -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
 def save_data_overview(
     tx_df: pd.DataFrame, summary_df: pd.DataFrame, feat_df: pd.DataFrame
 ) -> pd.DataFrame:
-    """สร้างไฟล์สรุปจำนวนแถว คอลัมน์ และค่าว่าง (result_csv/01_data_summary.csv) พร้อมตัวอย่าง 10 แถว"""
+    """สร้างไฟล์สรุปจำนวนแถว คอลัมน์ และค่าว่าง (outputs/tables/01_data_summary.csv) พร้อมตัวอย่าง 10 แถว"""
     summary_rows: List[Dict[str, Any]] = []
     datasets = [
         ("slip_transactions", tx_df),
@@ -257,7 +263,7 @@ def main(reextract: bool = False) -> None:
     overview_df = save_data_overview(tx_df, summary_df, feat_df)
 
     missing_only = overview_df[overview_df["missing_count"] > 0]
-    print("=== ขั้นตอนที่ 1: โหลดข้อมูลและสกัดฟีเจอร์ภาพ (Load Data) ===")
+    print("=== ขั้นตอนที่ 1: โหลดข้อมูลและสกัดฟีเจอร์ภาพ (Data Loader) ===")
     print(f"จำนวนรายการสลิป : {len(tx_df)} แถว x {len(tx_df.columns)} คอลัมน์")
     print(f"จำนวนนักเรียน   : {len(summary_df)} คน x {len(summary_df.columns)} คอลัมน์")
     print(f"ฟีเจอร์ภาพสลิป   : {len(feat_df)} ใบ x {len(BANK_FEATURES)} ฟีเจอร์")

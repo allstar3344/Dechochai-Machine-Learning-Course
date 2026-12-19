@@ -1,16 +1,16 @@
 """
-ขั้นตอนที่ 6: ประเมินผล เปรียบเทียบ Baseline vs Tuned และทดสอบความทนทานของ Decision Tree
-สามารถรันไฟล์นี้เดี่ยว ๆ ได้ด้วยคำสั่ง: python dt_test.py
+ขั้นตอนที่ 6: ประเมินผล เปรียบเทียบ Baseline vs Tuned และทดสอบเพิ่มเติม
+สามารถรันไฟล์นี้เดี่ยว ๆ ได้ด้วยคำสั่ง: python src/evaluate_model.py
 
 หน้าที่หลัก:
-1. เปรียบเทียบประสิทธิภาพ Baseline กับ Tuned Model ทั้ง 3 โจทย์ (Accuracy, Precision, Recall, F1, Depth, Leaves)
+1. เปรียบเทียบผล Baseline กับ Tuned Model ทั้ง 3 โจทย์ (Accuracy, Precision, Recall, F1, Depth, Leaves)
 2. สร้าง Confusion Matrix แบบคู่เทียบ (Baseline vs Tuned) และกราฟเปรียบเทียบผลทั้ง 3 โจทย์
-3. ทดสอบความทนทานแบบเข้มข้น (Robustness Checks):
+3. ทดสอบเพิ่มเติมเพื่อเช็กความน่าเชื่อถือ:
    - โจทย์ 1: StratifiedGroupKFold (5-Fold แยกตามคน ไม่ให้สลิปของนักเรียนคนเดียวอยู่ทั้ง Train/Test)
              และ Chronological 80/20 Split (ฝึกจาก 92 ใบแรก ทดสอบ 24 ใบล่าสุด)
    - โจทย์ 2: 4-Fold Stratified CV Out-of-Fold + Leave-One-Out CV (LOOCV) บนนักเรียน 25 คน
-   - โจทย์ 3: StratifiedGroupKFold (5-Fold แยกตามคน 117 ใบ) + No-QR Holdout Test (ฝึก 114 ใบที่มี QR ทดสอบ 3 ใบที่ไม่มี QR)
-4. ถอดกฎการตัดสินใจเป็นข้อความ (If-Else Rules) ลง result_csv/06_tree_rules.txt และสรุป JSON ลง 06_summary.json
+   - โจทย์ 3: StratifiedGroupKFold (5-Fold แยกตามคน 117 ใบ) + ทดสอบสลิปไม่มี QR (ฝึก 114 ใบที่มี QR ทดสอบ 3 ใบที่ไม่มี QR)
+4. ถอดกฎการตัดสินใจเป็นข้อความ (If-Else Rules) ลง outputs/tree_rules.txt และสรุป JSON ลง outputs/evaluation_summary.json
 """
 
 # ==============================================================================
@@ -19,6 +19,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
@@ -45,9 +46,13 @@ from sklearn.model_selection import (
 from sklearn.pipeline import Pipeline
 from sklearn.tree import DecisionTreeClassifier, export_text
 
-import fine_tune
-import preprocess
-from config import (
+# เพิ่มโฟลเดอร์ ML_HW2 เข้าสู่ sys.path เพื่อให้รันสคริปต์นี้โดยตรงได้
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from src import prepare_data, tune_model
+from src.config import (
     BANK_CLASSES,
     BANK_FEATURES,
     BEH_CLASS_NAMES,
@@ -55,10 +60,12 @@ from config import (
     BIN_CLASS_NAMES,
     BIN_FEATURES,
     CSV_DIR,
+    EVAL_SUMMARY_JSON,
     MODEL_DIR,
     PLOT_DIR,
     RANDOM_STATE,
     TASK_SPECS,
+    TREE_RULES_TXT,
     configure_console_utf8,
     ensure_dirs,
     setup_thai_matplotlib,
@@ -198,7 +205,7 @@ def plot_model_comparison(compare_df: pd.DataFrame, out_path: Path) -> None:
     setup_thai_matplotlib()
     fig, axes = plt.subplots(1, 2, figsize=(14.5, 5.4))
     fig.suptitle(
-        "เปรียบเทียบประสิทธิภาพและขนาดต้นไม้: Baseline vs Tuned Decision Tree (ครบทั้ง 3 โจทย์)",
+        "เปรียบเทียบผลและขนาดต้นไม้: Baseline vs Tuned Decision Tree",
         fontsize=13.5,
         fontweight="bold",
         y=1.02,
@@ -206,9 +213,9 @@ def plot_model_comparison(compare_df: pd.DataFrame, out_path: Path) -> None:
 
     tasks_order = ["bin", "behavior", "bank"]
     task_labels = [
-        "1. Binary\n(Holdout 24)",
-        "2. Multi-A พฤติกรรม\n(4-Fold CV N=25)",
-        "3. Multi-B ธนาคาร\n(Holdout 24)",
+        "1. ปกติ vs รวบยอด\n(Test 24)",
+        "2. พฤติกรรมผู้โอน\n(4-Fold CV N=25)",
+        "3. ธนาคารจากภาพ\n(Test 24)",
     ]
 
     def _get_vals(model_name: str, col: str) -> List[float]:
@@ -245,7 +252,7 @@ def plot_model_comparison(compare_df: pd.DataFrame, out_path: Path) -> None:
     ax.set_xticks(x)
     ax.set_xticklabels(task_labels, fontsize=9.5)
     ax.set_ylim(0, max(_get_vals("baseline", "n_leaves")) * 1.25)
-    ax.set_ylabel("จำนวนโหนดใบ (Number of Leaves)")
+    ax.set_ylabel("จำนวนใบของต้นไม้ (Leaves)")
     ax.set_title("ความซับซ้อนของต้นไม้ (ยิ่งน้อยยิ่งเข้าใจง่าย/ลด Overfit)", fontweight="bold")
     ax.legend(fontsize=9)
     ax.grid(axis="y", alpha=0.25)
@@ -467,7 +474,7 @@ def main() -> None:
         MODEL_DIR / "dt_best_bank.pkl",
     )
     if any(not p.exists() for p in required_models):
-        fine_tune.main()
+        tune_model.main()
 
     compare_rows: List[Dict[str, Any]] = []
     report_rows: List[Dict[str, Any]] = []
@@ -479,7 +486,7 @@ def main() -> None:
         ("bank", "06_confusion_matrix_bank.png", "06_predictions_bank.csv"),
     ]:
         spec = TASK_SPECS[task_id]
-        X_train, X_test, y_train, y_test = preprocess.load_task_splits(task_id)
+        X_train, X_test, y_train, y_test = prepare_data.load_task_splits(task_id)
         base_m: DecisionTreeClassifier = joblib.load(MODEL_DIR / f"dt_base_{task_id}.pkl")
         best_m: DecisionTreeClassifier = joblib.load(MODEL_DIR / f"dt_best_{task_id}.pkl")
 
@@ -559,7 +566,7 @@ def main() -> None:
     full_beh = pd.read_csv(CSV_DIR / "full_behavior.csv", encoding="utf-8-sig")
     X_beh_full = full_beh[BEH_FEATURES]
     y_beh_full = full_beh["Cluster"].to_numpy()
-    X_beh_tr, X_beh_te, y_beh_tr, y_beh_te = preprocess.load_task_splits("behavior")
+    X_beh_tr, X_beh_te, y_beh_tr, y_beh_te = prepare_data.load_task_splits("behavior")
 
     base_beh: DecisionTreeClassifier = joblib.load(MODEL_DIR / "dt_base_behavior.pkl")
     best_beh: DecisionTreeClassifier = joblib.load(MODEL_DIR / "dt_best_behavior.pkl")
@@ -623,7 +630,7 @@ def main() -> None:
         beh_spec["class_values"],
         ["C0", "C1", "C2"],
         PLOT_DIR / "06_confusion_matrix_behavior.png",
-        "Confusion Matrix (4-Fold CV OOF, N=25) — โจทย์ 2: ถอดรหัสกลุ่มพฤติกรรม ML_HW1",
+        "Confusion Matrix (4-Fold CV OOF, N=25) — กลุ่มพฤติกรรมผู้โอน",
         m_beh_base["accuracy"],
         m_beh_best["accuracy"],
         m_beh_base["f1_macro"],
@@ -633,7 +640,7 @@ def main() -> None:
     holdout_beh_base = compute_metrics(y_beh_te.to_numpy(), base_beh.predict(X_beh_te))
     holdout_beh_best = compute_metrics(y_beh_te.to_numpy(), best_beh.predict(X_beh_te))
     summary_payload["tasks"]["behavior"] = {
-        "eval_scope": "4-Fold Stratified OOF (25 paid students) + Pre-rule C3 (ID 22)",
+        "eval_scope": "4-Fold Stratified OOF (25 paid students) + C3 rule (ID 22)",
         "baseline": {**{k: round(v, 4) for k, v in m_beh_base.items()}, "depth": int(full_base_beh.get_depth()), "n_leaves": int(full_base_beh.get_n_leaves()), "holdout_5_acc": round(holdout_beh_base["accuracy"], 4)},
         "tuned": {**{k: round(v, 4) for k, v in m_beh_best.items()}, "depth": int(best_beh_full.get_depth()), "n_leaves": int(best_beh_full.get_n_leaves()), "holdout_5_acc": round(holdout_beh_best["accuracy"], 4), "params": best_beh_params},
     }
@@ -652,33 +659,33 @@ def main() -> None:
     # ถอดกฎการตัดสินใจเป็นข้อความ (If-Else Rules) สำหรับอ่านอธิบายในรายงาน
     rules_text = "\n".join(
         [
-            "=== กฎการตัดสินใจ โจทย์ 1: Binary (ปกติ 40 บ. = class 0 vs รวบยอด >40 บ. = class 1) ===",
+            "=== กฎการตัดสินใจ 1: รูปแบบการโอน (ปกติ 40 บ. = 0, รวบยอด >40 บ. = 1) ===",
             export_text(best_bin, feature_names=BIN_FEATURES),
-            "=== กฎการตัดสินใจ โจทย์ 2: Multi-class A พฤติกรรม ML_HW1 (Surrogate Model) ===",
-            "Pre-rule Gate: IF payment_count == 0 THEN class C3 (ยังไม่ชำระ/ค้างติดตาม: Student_ID 22)",
+            "=== กฎการตัดสินใจ 2: กลุ่มพฤติกรรมผู้โอน (อิงผลจาก ML_HW1) ===",
+            "เงื่อนไขเพิ่มเติม: IF payment_count == 0 THEN class C3 (ยังไม่ชำระ/ค้างติดตาม: Student_ID 22)",
             "ELSE (25 คนที่ชำระแล้ว):",
             export_text(best_beh_full, feature_names=BEH_FEATURES),
-            "=== กฎการตัดสินใจ โจทย์ 3: Multi-class B ธนาคารจากโทนสี/ภาพสลิป ===",
+            "=== กฎการตัดสินใจ 3: ธนาคารจากสีภาพสลิป ===",
             export_text(best_bank, feature_names=BANK_FEATURES),
         ]
     )
-    (CSV_DIR / "06_tree_rules.txt").write_text(rules_text, encoding="utf-8")
+    TREE_RULES_TXT.write_text(rules_text, encoding="utf-8")
 
     summary_payload["robustness"] = robust_df.to_dict(orient="records")
     summary_payload["no_qr_holdout"] = no_qr_df.to_dict(orient="records")
     summary_payload["bank_oof_errors"] = bank_oof_errors
-    (CSV_DIR / "06_summary.json").write_text(
+    EVAL_SUMMARY_JSON.write_text(
         json.dumps(summary_payload, ensure_ascii=False, indent=2), encoding="utf-8"
     )
 
-    print("=== ขั้นตอนที่ 6: ประเมินผลและทดสอบความทนทาน (Model Testing) ===")
+    print("=== ขั้นตอนที่ 6: ประเมินผลและทดสอบเพิ่มเติม ===")
     for _, r in compare_df.iterrows():
         print(
             f"- [{r['task']} | {r['model']}] Depth={int(r['depth'])}, Leaves={int(r['n_leaves'])} | "
             f"Acc={r['accuracy']:.4f}, Prec(M)={r['precision_macro']:.4f}, "
             f"Rec(M)={r['recall_macro']:.4f}, F1(M)={r['f1_macro']:.4f}"
         )
-    print("การทดสอบความทนทาน (Robustness Checks):")
+    print("ผลการทดสอบเพิ่มเติม:")
     for _, r in robust_df.iterrows():
         print(f"  * [{r['task']} | {r['model']}] {r['check_name']}: Acc={r['accuracy']:.4f}, F1(M)={r['f1_macro']:.4f}")
 

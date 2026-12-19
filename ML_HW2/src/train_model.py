@@ -1,13 +1,13 @@
 """
-ขั้นตอนที่ 4: ฝึกแบบจำลอง Decision Tree พื้นฐาน (Baseline Model - พารามิเตอร์เริ่มต้น)
-สามารถรันไฟล์นี้เดี่ยว ๆ ได้ด้วยคำสั่ง: python decision_tree.py
+ขั้นตอนที่ 4: ฝึกแบบจำลอง Decision Tree ค่าเริ่มต้น (Baseline Model)
+สามารถรันไฟล์นี้เดี่ยว ๆ ได้ด้วยคำสั่ง: python src/train_model.py
 
 หน้าที่หลัก:
 1. ฝึก DecisionTreeClassifier ค่าเริ่มต้น (default parameters, random_state=42) ทั้ง 3 โจทย์
 2. วัด Accuracy และ F1-score (Macro) บนทั้งชุด Train และ Test (สังเกตอาการ Overfitting)
    พร้อมประเมินแบบ 4-Fold Stratified Cross-Validation เพิ่มเติมสำหรับโจทย์ที่ 2 (N=25)
-3. บันทึกตารางผลลัพธ์ (result_csv/04_*.csv), รูปโครงสร้างต้นไม้ (result_plot/04_*.png)
-   และไฟล์โมเดล (model/dt_base_*.pkl)
+3. บันทึกตารางผลลัพธ์ (outputs/tables/04_*.csv), รูปโครงสร้างต้นไม้ (outputs/figures/04_*.png)
+   และไฟล์โมเดล (outputs/models/dt_base_*.pkl)
 """
 
 # ==============================================================================
@@ -15,6 +15,7 @@
 # ==============================================================================
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 from typing import Any, Dict, List
 
@@ -25,8 +26,13 @@ from sklearn.metrics import accuracy_score, f1_score
 from sklearn.model_selection import StratifiedKFold, cross_val_score
 from sklearn.tree import DecisionTreeClassifier, plot_tree
 
-import preprocess
-from config import (
+# เพิ่มโฟลเดอร์ ML_HW2 เข้าสู่ sys.path เพื่อให้รันสคริปต์นี้โดยตรงได้
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from src import prepare_data
+from src.config import (
     CSV_DIR,
     MODEL_DIR,
     PLOT_DIR,
@@ -95,9 +101,9 @@ def main() -> None:
     configure_console_utf8()
     ensure_dirs()
 
-    # หากยังไม่มีไฟล์แบ่ง Train/Test ให้รันขั้นตอน Preprocess อัตโนมัติ
+    # หากยังไม่มีไฟล์แบ่ง Train/Test ให้รันขั้นตอนเตรียมข้อมูลอัตโนมัติ
     if not (CSV_DIR / "train_bin.csv").exists():
-        preprocess.main()
+        prepare_data.main()
 
     result_rows: List[Dict[str, Any]] = []
     imp_rows: List[Dict[str, Any]] = []
@@ -105,7 +111,7 @@ def main() -> None:
     print("=== ขั้นตอนที่ 4: ฝึก Baseline Decision Tree (พารามิเตอร์เริ่มต้น) ===")
     for task_id in ("bin", "behavior", "bank"):
         spec = TASK_SPECS[task_id]
-        X_train, X_test, y_train, y_test = preprocess.load_task_splits(task_id)
+        X_train, X_test, y_train, y_test = prepare_data.load_task_splits(task_id)
 
         model = train_baseline_tree(X_train, y_train)
         tr_m = evaluate_predictions(model, X_train, y_train)
@@ -191,7 +197,7 @@ def main() -> None:
     pd.DataFrame(imp_rows).to_csv(
         CSV_DIR / "04_baseline_feature_importance.csv", index=False, encoding="utf-8-sig"
     )
-    print("บันทึกผล Baseline CSV, กราฟ 04_*.png และ model/dt_base_*.pkl เรียบร้อย")
+    print("บันทึกผล Baseline CSV, กราฟ 04_*.png และ outputs/models/dt_base_*.pkl เรียบร้อย")
 
 
 if __name__ == "__main__":

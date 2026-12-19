@@ -1,22 +1,24 @@
 """
-ขั้นตอนที่ 3: เตรียมข้อมูล จัดการค่าว่าง ตรวจสอบ Data Leakage ปรับมาตราส่วน และแบ่ง Train/Test
-สามารถรันไฟล์นี้เดี่ยว ๆ ได้ด้วยคำสั่ง: python preprocess.py
+ขั้นตอนที่ 2: เตรียมข้อมูล จัดการค่าว่าง ตัดคอลัมน์เฉลย ปรับมาตราส่วน และแบ่ง Train/Test
+สามารถรันไฟล์นี้เดี่ยว ๆ ได้ด้วยคำสั่ง: python src/prepare_data.py
 
 หน้าที่หลัก:
-1. เตรียมชุดข้อมูลสำหรับ 3 โจทย์ย่อย (Option C: Binary + Multi-class A & B):
-   - โจทย์ 1 (bin): ทำนายสลิปรายใบ ปกติ (40 บ.) vs รวบยอด (>40 บ.) ใช้เฉพาะฟีเจอร์เชิงเวลา/ประวัติก่อนหน้า
-   - โจทย์ 2 (behavior): ถอดรหัสกลุ่มพฤติกรรม ML_HW1 (แยกกลุ่ม C3 ที่มี 1 คนออกด้วย Pre-rule ก่อนแบ่งข้อมูล)
-   - โจทย์ 3 (bank): ทำนายธนาคารจากฟีเจอร์ภาพสลิป 28 ตัว (5 คลาส: KBank, Krungthai, MAKE, Other, SCB)
+1. เตรียมชุดข้อมูลสำหรับ 3 โจทย์:
+   - โจทย์ 1 (bin): ทำนายสลิปรายใบ ปกติ (40 บ.) vs รวบยอด (>40 บ.) ใช้เฉพาะฟีเจอร์เชิงเวลาและประวัติก่อนหน้า
+   - โจทย์ 2 (behavior): จำแนกกลุ่มพฤติกรรมผู้โอนจาก ML_HW1 (แยกกลุ่ม C3 ที่มี 1 คนออกด้วยเงื่อนไข payment_count == 0 ก่อนแบ่งข้อมูล)
+   - โจทย์ 3 (bank): ทำนายธนาคารจากค่าสี/ขอบภาพสลิป 28 ตัว (5 กลุ่ม: KBank, Krungthai, MAKE, Other, SCB)
 2. จัดการค่าว่างเฉพาะใน Train Split (Train-only Median Imputation) ป้องกัน Data Leakage
 3. ตรวจสอบสมบัติ Scale Invariance ของ Decision Tree ด้วย StandardScaler
-4. บันทึกไฟล์ Train/Test/Full และตารางสรุปผลลงในโฟลเดอร์ result_csv/
+4. บันทึกไฟล์ Train/Test/Full และตารางสรุปผลลงในโฟลเดอร์ outputs/tables/
 """
 
 # ==============================================================================
-# ส่วนที่ 1: นำเข้าไลบรารีและโหลดการตั้งค่าจาก config.py / load_data.py
+# ส่วนที่ 1: นำเข้าไลบรารีและโหลดการตั้งค่าจาก src.config / src.data_loader
 # ==============================================================================
 from __future__ import annotations
 
+import sys
+from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
 import numpy as np
@@ -26,8 +28,13 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeClassifier
 
-import load_data
-from config import (
+# เพิ่มโฟลเดอร์ ML_HW2 เข้าสู่ sys.path เพื่อให้รันสคริปต์นี้โดยตรงได้
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from src import data_loader
+from src.config import (
     BANK_CLASS_MAP,
     BANK_CLASSES,
     BANK_FEATURES,
@@ -132,11 +139,11 @@ def build_binary_dataset(tx_df: pd.DataFrame) -> Tuple[pd.DataFrame, pd.DataFram
 
 def build_behavior_dataset(summary_df: pd.DataFrame) -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, Dict[str, Any]]:
     """
-    เตรียมชุดข้อมูลโจทย์ที่ 2 (Multi-class A - Surrogate Model): ถอดรหัสกลุ่มพฤติกรรมจาก ML_HW1
+    เตรียมชุดข้อมูลโจทย์ที่ 2 (กลุ่มพฤติกรรมผู้โอนจาก ML_HW1)
 
     หมายเหตุ:
-    - นักเรียนเลขที่ 22 (Cluster 3: ยังไม่ชำระ) มีเพียง 1 ตัวอย่าง ไม่สามารถแบ่ง Stratified Split ได้
-      จึงแยกออกด้วยกฎหน้าด่าน (Pre-rule Gate: payment_count == 0 -> C3)
+    - นักเรียนเลขที่ 22 (Cluster 3: ยังไม่ชำระ) มีเพียง 1 คน ไม่สามารถแบ่ง Stratified Split ได้
+      จึงแยกออกด้วยเงื่อนไขกรณีค้างชำระ (payment_count == 0 -> C3)
     - นำนักเรียนที่ชำระแล้ว 25 คน (Cluster 0, 1, 2) มาสร้างกฎการตัดสินใจด้วย Decision Tree
     """
     raw_count = int(len(summary_df))
@@ -166,7 +173,7 @@ def build_behavior_dataset(summary_df: pd.DataFrame) -> Tuple[pd.DataFrame, pd.D
         "raw_rows": raw_count,
         "clean_rows": int(len(full_df)),
         "dropped_rows": int(len(unpaid_ids)),
-        "dropped_detail": f"Student_ID={unpaid_ids} แยกด้วยกฎ Pre-rule: payment_count == 0 -> C3 (n=1)",
+        "dropped_detail": f"Student_ID={unpaid_ids} แยกออกด้วยเงื่อนไข payment_count == 0 -> C3 (n=1)",
         "missing_fixed": "0 แถว (กลุ่มชำระแล้วไม่มีค่าว่างใน 7 ฟีเจอร์)",
         "leakage_removed": "Cluster_Label, PCA_1, PCA_2, Agglomerative_Cluster, DBSCAN_Cluster, Student_ID, Student_Name, banks_used, has_paid",
         "train_rows": int(len(train_df)),
@@ -177,9 +184,9 @@ def build_behavior_dataset(summary_df: pd.DataFrame) -> Tuple[pd.DataFrame, pd.D
 
 def build_bank_dataset(feat_df: pd.DataFrame) -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, Dict[str, Any]]:
     """
-    เตรียมชุดข้อมูลโจทย์ที่ 3 (Multi-class B): จำแนกธนาคารจากคุณลักษณะสี/ขอบภาพสลิป 28 ฟีเจอร์
+    เตรียมชุดข้อมูลโจทย์ที่ 3: จำแนกธนาคารจากค่าสีและขอบภาพสลิป 28 ฟีเจอร์
 
-    การป้องกัน Data Leakage และ Size Bias:
+    การป้องกัน Data Leakage และความลำเอียงขนาดภาพ:
     - ไม่ใช้ Bank_Code (รหัส 3 หลักใน QR), Ref_ID (คำนำหน้าบอกธนาคาร) หรือ Raw_Sender_Text
     - ไม่ใช้ width, height, aspect_ratio ของภาพ เพื่อป้องกันโมเดลจำขนาดหน้าจอมือถือหรือการครอปภาพ
     """
@@ -273,18 +280,18 @@ def build_class_distribution_table(
             "note": "ข้อมูลรายสลิป (หลังตัด Slip_No=91 ที่ขาด Amount)",
         })
 
-    # โจทย์ 2: Behavior (รวม C3 ที่แยกด้วย Pre-rule)
+    # โจทย์ 2: Behavior (รวม C3 ที่แยกออกด้วย payment_count == 0)
     for cls_val in (0, 1, 2, 3):
         tot = int((summary_df["Cluster"] == cls_val).sum())
         if cls_val < 3:
             tr = int((tr_beh["Cluster"] == cls_val).sum())
             te = int((te_beh["Cluster"] == cls_val).sum())
             cls_name = BEH_CLASS_NAMES[cls_val]
-            note = "ใช้ฝึก Surrogate Decision Tree + 4-Fold CV / LOOCV"
+            note = "ใช้ฝึก Decision Tree + 4-Fold CV / LOOCV"
         else:
             tr, te = 0, 0
-            cls_name = "C3: ยังไม่ชำระ/ค้างติดตาม (Pre-rule Gate)"
-            note = "แยกด้วยกฎ payment_count == 0 (มี 1 คนจึงไม่นำเข้า Stratified Split)"
+            cls_name = "C3: ยังไม่ชำระ/ค้างติดตาม"
+            note = "แยกด้วยเงื่อนไข payment_count == 0 (มี 1 คนจึงไม่นำเข้า Stratified Split)"
         rows.append({
             "task": "behavior",
             "class_key": str(cls_val),
@@ -331,13 +338,13 @@ def load_task_splits(task_id: str) -> Tuple[pd.DataFrame, pd.DataFrame, pd.Serie
 
 
 def main() -> None:
-    """จุดเริ่มต้นขั้นตอนที่ 3: เตรียมข้อมูล บันทึกไฟล์ Train/Test และตรวจสอบความสมบูรณ์"""
+    """จุดเริ่มต้นขั้นตอนที่ 2: เตรียมข้อมูล บันทึกไฟล์ Train/Test และตรวจสอบความสมบูรณ์"""
     configure_console_utf8()
     ensure_dirs()
 
     # หากยังไม่มีไฟล์สกัดฟีเจอร์ภาพ ให้รันขั้นตอนที่ 1 ก่อนอัตโนมัติ
     if not TRANSACTIONS_CSV.exists() or not SUMMARY_CSV.exists() or not IMAGE_FEATURES_CSV.exists():
-        load_data.main()
+        data_loader.main()
 
     tx_df = pd.read_csv(TRANSACTIONS_CSV, encoding="utf-8-sig", dtype={"Bank_Code": str, "Ref_ID": str})
     tx_df["Bank_Code"] = tx_df["Bank_Code"].apply(format_bank_code)
@@ -361,7 +368,7 @@ def main() -> None:
         if nan_cnt > 0:
             raise AssertionError(f"พบค่าว่าง {nan_cnt} จุดใน {name} หลัง Preprocess")
 
-    # ตรวจสอบสมบัติ Scale Invariance ของ Decision Tree บนโจทย์ที่ 1 และ 3 (และ 2)
+    # ตรวจสอบสมบัติ Scale Invariance ของ Decision Tree บนทุกโจทย์
     inv_bin, _ = verify_scaler_invariance(tr_bin, te_bin, BIN_FEATURES, "y_bin")
     inv_beh, _ = verify_scaler_invariance(tr_beh, te_beh, BEH_FEATURES, "Cluster")
     inv_bank, _ = verify_scaler_invariance(tr_bank, te_bank, BANK_FEATURES, "Bank_Class")
@@ -390,7 +397,7 @@ def main() -> None:
     )
     class_df.to_csv(CSV_DIR / "03_class_count.csv", index=False, encoding="utf-8-sig")
 
-    print("=== ขั้นตอนที่ 3: เตรียมข้อมูลและแบ่ง Train/Test (Preprocess) ===")
+    print("=== ขั้นตอนที่ 2: เตรียมข้อมูลและแบ่ง Train/Test (Feature Engineering) ===")
     for m in (meta_bin, meta_beh, meta_bank):
         print(
             f"- [{m['task_id']}] {m['clean_rows']} แถว -> "
