@@ -1,0 +1,10 @@
+﻿task,eval_scope,model_key,model_name,accuracy,precision_macro,recall_macro,f1_macro
+bin,Holdout Test (24 ใบ),dummy,Dummy (Most Frequent),0.7917,0.3958,0.5,0.4419
+bin,Holdout Test (24 ใบ),knn_tuned,KNN (ML_HW3 Tuned),0.875,0.825,0.7737,0.7949
+bin,Holdout Test (24 ใบ),dt_tuned,Decision Tree (ML_HW2 Tuned),0.875,0.825,0.7737,0.7949
+behavior,4-Fold OOF (25 คนที่จ่ายแล้ว),dummy,Dummy (Most Frequent),0.56,0.1867,0.3333,0.2393
+behavior,4-Fold OOF (25 คนที่จ่ายแล้ว),knn_tuned,KNN (ML_HW3 Tuned),1.0,1.0,1.0,1.0
+behavior,4-Fold OOF (25 คนที่จ่ายแล้ว),dt_tuned,Decision Tree (ML_HW2 Tuned),0.88,0.8111,0.8214,0.812
+bank,Holdout Test (24 ใบ),dummy,Dummy (Most Frequent),0.25,0.05,0.2,0.08
+bank,Holdout Test (24 ใบ),knn_tuned,KNN (ML_HW3 Tuned),1.0,1.0,1.0,1.0
+bank,Holdout Test (24 ใบ),dt_tuned,Decision Tree (ML_HW2 Tuned),1.0,1.0,1.0,1.0

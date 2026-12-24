@@ -29,6 +29,9 @@ tessdata/
 !ML_HW2/outputs/
 !ML_HW2/outputs/figures/
 !ML_HW2/outputs/figures/*.png
+!ML_HW3/outputs/
+!ML_HW3/outputs/figures/
+!ML_HW3/outputs/figures/*.png
 !outputs/
 !outputs/figures/
 !outputs/figures/*.png

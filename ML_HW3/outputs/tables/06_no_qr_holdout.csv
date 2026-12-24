@@ -1,0 +1,4 @@
+﻿Slip_No,Bank_Original,Actual_Class,Predicted_Class,Confidence,Correct
+12,ธนาคารกรุงไทย (Krungthai),Krungthai,Krungthai,1.0,True
+95,ธนาคารกรุงไทย (Krungthai),Krungthai,Krungthai,1.0,True
+97,ธนาคารกรุงไทย (Krungthai),Krungthai,Krungthai,1.0,True

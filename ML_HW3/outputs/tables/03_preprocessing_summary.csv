@@ -1,0 +1,5 @@
+﻿task_id,raw_rows,clean_rows,dropped_rows,dropped_detail,missing_fixed,leakage_removed,train_rows,test_rows,scaling_check
+bin,117,116,1,Slip_No=[91] (ขาด Amount/Date),hour_raw (2 แถว) แทนด้วย Train Median = 19.66,"Amount (ใช้เป็น target ของโจทย์พยากรณ์เท่านั้น), Tx_Cluster*, Student_ID/Name, Ref_ID, Bank*, OCR_*",92,24,KNN(k=5) Acc: ไม่สเกล 0.8750 -> StandardScaler 0.8750
+behavior,26,25,1,Student_ID=[22] แยกออกด้วยเงื่อนไข payment_count == 0 -> C3 (n=1),0 แถว (กลุ่มชำระแล้วไม่มีค่าว่างใน 7 ฟีเจอร์),"Cluster_Label, PCA_1, PCA_2, Agglomerative_Cluster, DBSCAN_Cluster, Student_ID, Student_Name, banks_used, has_paid",20,5,KNN(k=5) Acc (Test 5): ไม่สเกล 0.8000 -> StandardScaler 0.6000
+bank,117,117,0,ไม่มีการตัดแถว (ใช้ครบทั้ง 117 สลิป รวม 3 ใบที่ไม่มี QR Code),0 แถว (ค่าสีและขอบทั้ง 28 ตัวแปรครบถ้วน),"Bank_Code, Ref_ID, File_Name, width, height, aspect_ratio, Raw_Sender_Text, Student_ID",93,24,KNN(k=5) Acc: ไม่สเกล 1.0000 -> StandardScaler 0.8333
+amount_reg,117,116,1,Slip_No=[91] (ขาด Amount/Date),hour_raw (2 แถว) แทนด้วย Train Median = 19.66,"y_bin, Tx_Cluster*, Student_ID/Name, Ref_ID, Bank*, OCR_*",92,24,KNN(k=5) RMSE: ไม่สเกล 20.20 -> StandardScaler 18.90 บาท

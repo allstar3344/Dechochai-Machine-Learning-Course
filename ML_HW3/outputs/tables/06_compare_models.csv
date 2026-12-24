@@ -1,0 +1,10 @@
+﻿task,model,eval_scope,n_eval,params,train_accuracy,accuracy,precision_macro,recall_macro,f1_macro,precision_weighted,recall_weighted,f1_weighted
+bin,dummy,Holdout Test (24 rows),24,most_frequent,0.7717,0.7917,0.3958,0.5,0.4419,0.6267,0.7917,0.6996
+bin,baseline,Holdout Test (24 rows),24,"k=5, uniform, euclidean (scaled)",0.8696,0.875,0.9318,0.7,0.7491,0.892,0.875,0.8528
+bin,tuned,Holdout Test (24 rows),24,"k=1, uniform, manhattan",1.0,0.875,0.825,0.7737,0.7949,0.8688,0.875,0.8697
+bank,dummy,Holdout Test (24 rows),24,most_frequent,0.2473,0.25,0.05,0.2,0.08,0.0625,0.25,0.1
+bank,baseline,Holdout Test (24 rows),24,"k=5, uniform, euclidean (scaled)",0.8817,0.8333,0.8667,0.8667,0.8,0.9444,0.8333,0.8333
+bank,tuned,Holdout Test (24 rows),24,"k=1, uniform, euclidean",1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+behavior,dummy,4-Fold Stratified OOF (25 paid students),25,most_frequent,0.56,0.56,0.1867,0.3333,0.2393,0.3136,0.56,0.4021
+behavior,baseline,4-Fold Stratified OOF (25 paid students),25,"k=5, uniform, euclidean (scaled)",1.0,0.84,0.9259,0.7381,0.7917,0.8756,0.84,0.83
+behavior,tuned,4-Fold Stratified OOF (25 paid students),25,"k=3, uniform, euclidean",0.96,1.0,1.0,1.0,1.0,1.0,1.0,1.0

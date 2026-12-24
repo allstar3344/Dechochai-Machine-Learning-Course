@@ -1,0 +1,488 @@
+{
+  "tasks": {
+    "bin": {
+      "eval_scope": "Holdout Test (24 rows)",
+      "dummy": {
+        "accuracy": 0.7917,
+        "precision_macro": 0.3958,
+        "recall_macro": 0.5,
+        "f1_macro": 0.4419,
+        "precision_weighted": 0.6267,
+        "recall_weighted": 0.7917,
+        "f1_weighted": 0.6996
+      },
+      "baseline": {
+        "accuracy": 0.875,
+        "precision_macro": 0.9318,
+        "recall_macro": 0.7,
+        "f1_macro": 0.7491,
+        "precision_weighted": 0.892,
+        "recall_weighted": 0.875,
+        "f1_weighted": 0.8528,
+        "train_accuracy": 0.8696,
+        "params": {
+          "n_neighbors": 5,
+          "weights": "uniform",
+          "metric": "euclidean"
+        }
+      },
+      "tuned": {
+        "accuracy": 0.875,
+        "precision_macro": 0.825,
+        "recall_macro": 0.7737,
+        "f1_macro": 0.7949,
+        "precision_weighted": 0.8688,
+        "recall_weighted": 0.875,
+        "f1_weighted": 0.8697,
+        "train_accuracy": 1.0,
+        "params": {
+          "n_neighbors": 1,
+          "weights": "uniform",
+          "metric": "manhattan"
+        }
+      }
+    },
+    "bank": {
+      "eval_scope": "Holdout Test (24 rows)",
+      "dummy": {
+        "accuracy": 0.25,
+        "precision_macro": 0.05,
+        "recall_macro": 0.2,
+        "f1_macro": 0.08,
+        "precision_weighted": 0.0625,
+        "recall_weighted": 0.25,
+        "f1_weighted": 0.1
+      },
+      "baseline": {
+        "accuracy": 0.8333,
+        "precision_macro": 0.8667,
+        "recall_macro": 0.8667,
+        "f1_macro": 0.8,
+        "precision_weighted": 0.9444,
+        "recall_weighted": 0.8333,
+        "f1_weighted": 0.8333,
+        "train_accuracy": 0.8817,
+        "params": {
+          "n_neighbors": 5,
+          "weights": "uniform",
+          "metric": "euclidean"
+        }
+      },
+      "tuned": {
+        "accuracy": 1.0,
+        "precision_macro": 1.0,
+        "recall_macro": 1.0,
+        "f1_macro": 1.0,
+        "precision_weighted": 1.0,
+        "recall_weighted": 1.0,
+        "f1_weighted": 1.0,
+        "train_accuracy": 1.0,
+        "params": {
+          "n_neighbors": 1,
+          "weights": "uniform",
+          "metric": "euclidean"
+        }
+      }
+    },
+    "behavior": {
+      "eval_scope": "4-Fold Stratified OOF (25 paid students) + C3 rule (ID 22)",
+      "dummy": {
+        "accuracy": 0.56,
+        "precision_macro": 0.1867,
+        "recall_macro": 0.3333,
+        "f1_macro": 0.2393,
+        "precision_weighted": 0.3136,
+        "recall_weighted": 0.56,
+        "f1_weighted": 0.4021
+      },
+      "baseline": {
+        "accuracy": 0.84,
+        "precision_macro": 0.9259,
+        "recall_macro": 0.7381,
+        "f1_macro": 0.7917,
+        "precision_weighted": 0.8756,
+        "recall_weighted": 0.84,
+        "f1_weighted": 0.83,
+        "params": {
+          "n_neighbors": 5,
+          "weights": "uniform",
+          "metric": "euclidean"
+        }
+      },
+      "tuned": {
+        "accuracy": 1.0,
+        "precision_macro": 1.0,
+        "recall_macro": 1.0,
+        "f1_macro": 1.0,
+        "precision_weighted": 1.0,
+        "recall_weighted": 1.0,
+        "f1_weighted": 1.0,
+        "holdout_5_acc": 1.0,
+        "params": {
+          "n_neighbors": 3,
+          "weights": "uniform",
+          "metric": "euclidean"
+        }
+      }
+    }
+  },
+  "regression": {
+    "params": {
+      "n_neighbors": 5,
+      "weights": "uniform",
+      "metric": "euclidean"
+    },
+    "holdout": [
+      {
+        "eval_scope": "Holdout Test (24 rows)",
+        "model": "dummy_mean",
+        "params": "mean",
+        "n_eval": 24,
+        "rmse": 30.752,
+        "mae": 25.5072,
+        "r2": -0.0639
+      },
+      {
+        "eval_scope": "Holdout Test (24 rows)",
+        "model": "unscaled_k5",
+        "params": "k=5, uniform, euclidean (unscaled)",
+        "n_eval": 24,
+        "rmse": 20.199,
+        "mae": 11.6667,
+        "r2": 0.541
+      },
+      {
+        "eval_scope": "Holdout Test (24 rows)",
+        "model": "baseline_scaled_k5",
+        "params": "k=5, uniform, euclidean (scaled)",
+        "n_eval": 24,
+        "rmse": 18.9033,
+        "mae": 11.3333,
+        "r2": 0.598
+      },
+      {
+        "eval_scope": "Holdout Test (24 rows)",
+        "model": "tuned_knn",
+        "params": "k=5, uniform, euclidean (scaled)",
+        "n_eval": 24,
+        "rmse": 18.9033,
+        "mae": 11.3333,
+        "r2": 0.598
+      }
+    ],
+    "chronological": [
+      {
+        "eval_scope": "Chronological 80/20 (24 latest slips)",
+        "model": "dummy_mean",
+        "params": "mean",
+        "n_eval": 24,
+        "rmse": 64.0809,
+        "mae": 43.3333,
+        "r2": -0.2877
+      },
+      {
+        "eval_scope": "Chronological 80/20 (24 latest slips)",
+        "model": "tuned_knn",
+        "params": "k=5, uniform, euclidean",
+        "n_eval": 24,
+        "rmse": 46.9042,
+        "mae": 27.0,
+        "r2": 0.3101
+      }
+    ]
+  },
+  "robustness": [
+    {
+      "task": "bin",
+      "check_name": "StratifiedGroupKFold (5-Fold แยกตามนักเรียน)",
+      "model": "baseline",
+      "n_eval": 116,
+      "accuracy": 0.8442,
+      "f1_macro": 0.7114,
+      "detail": "ป้องกันข้อมูลนักเรียนคนเดียวกันปนระหว่าง Train และ Test"
+    },
+    {
+      "task": "bin",
+      "check_name": "StratifiedGroupKFold (5-Fold แยกตามนักเรียน)",
+      "model": "tuned",
+      "n_eval": 116,
+      "accuracy": 0.8513,
+      "f1_macro": 0.7635,
+      "detail": "ป้องกันข้อมูลนักเรียนคนเดียวกันปนระหว่าง Train และ Test"
+    },
+    {
+      "task": "bin",
+      "check_name": "Chronological 80/20 Split (ทำนายช่วงท้ายภาคเรียน)",
+      "model": "baseline",
+      "n_eval": 24,
+      "accuracy": 0.75,
+      "f1_macro": 0.7333,
+      "detail": "ฝึกจาก 92 สลิปแรก ทดสอบ 24 สลิปหลัง (รวบยอดจริง 12 ใบ)"
+    },
+    {
+      "task": "bin",
+      "check_name": "Chronological 80/20 Split (ทำนายช่วงท้ายภาคเรียน)",
+      "model": "tuned",
+      "n_eval": 24,
+      "accuracy": 0.7917,
+      "f1_macro": 0.7822,
+      "detail": "ฝึกจาก 92 สลิปแรก ทดสอบ 24 สลิปหลัง (รวบยอดจริง 12 ใบ)"
+    },
+    {
+      "task": "behavior",
+      "check_name": "Leave-One-Out CV (LOOCV, N=25 คน)",
+      "model": "baseline",
+      "n_eval": 25,
+      "accuracy": 0.76,
+      "f1_macro": 0.7153,
+      "detail": "ทำนายถูก 19/25 คน (+ เงื่อนไข C3 สำหรับเลขที่ 22)"
+    },
+    {
+      "task": "behavior",
+      "check_name": "Leave-One-Out CV (LOOCV, N=25 คน)",
+      "model": "tuned",
+      "n_eval": 25,
+      "accuracy": 0.92,
+      "f1_macro": 0.8552,
+      "detail": "ทำนายถูก 23/25 คน (+ เงื่อนไข C3 สำหรับเลขที่ 22)"
+    },
+    {
+      "task": "bank",
+      "check_name": "StratifiedGroupKFold (5-Fold แยกตามนักเรียน)",
+      "model": "baseline",
+      "n_eval": 117,
+      "accuracy": 0.866,
+      "f1_macro": 0.7704,
+      "detail": "ป้องกันโมเดลจำสลิปของนักเรียนคนเดิมหรือธีมมือถือเฉพาะคน"
+    },
+    {
+      "task": "bank",
+      "check_name": "StratifiedGroupKFold (5-Fold แยกตามนักเรียน)",
+      "model": "tuned",
+      "n_eval": 117,
+      "accuracy": 0.8593,
+      "f1_macro": 0.8019,
+      "detail": "ป้องกันโมเดลจำสลิปของนักเรียนคนเดิมหรือธีมมือถือเฉพาะคน"
+    },
+    {
+      "task": "bank",
+      "check_name": "5-Fold Stratified CV Out-of-Fold (N=117)",
+      "model": "tuned",
+      "n_eval": 117,
+      "accuracy": 0.9316,
+      "f1_macro": 0.9225,
+      "detail": "ทำนายถูก 109/117 ใบ (ประเมินทุกสลิปแบบ OOF)"
+    },
+    {
+      "task": "bank",
+      "check_name": "No-QR Holdout Test (ฝึก 114 ใบที่มี QR -> ทดสอบ 3 ใบไร้ QR)",
+      "model": "tuned",
+      "n_eval": 3,
+      "accuracy": 1.0,
+      "f1_macro": 1.0,
+      "detail": "ทายถูก 3/3 ใบที่ไม่มี QR Code"
+    }
+  ],
+  "knn_vs_dt": [
+    {
+      "task": "bin",
+      "eval_scope": "Holdout Test (24 ใบ)",
+      "model_key": "dummy",
+      "model_name": "Dummy (Most Frequent)",
+      "accuracy": 0.7917,
+      "precision_macro": 0.3958,
+      "recall_macro": 0.5,
+      "f1_macro": 0.4419
+    },
+    {
+      "task": "bin",
+      "eval_scope": "Holdout Test (24 ใบ)",
+      "model_key": "knn_tuned",
+      "model_name": "KNN (ML_HW3 Tuned)",
+      "accuracy": 0.875,
+      "precision_macro": 0.825,
+      "recall_macro": 0.7737,
+      "f1_macro": 0.7949
+    },
+    {
+      "task": "bin",
+      "eval_scope": "Holdout Test (24 ใบ)",
+      "model_key": "dt_tuned",
+      "model_name": "Decision Tree (ML_HW2 Tuned)",
+      "accuracy": 0.875,
+      "precision_macro": 0.825,
+      "recall_macro": 0.7737,
+      "f1_macro": 0.7949
+    },
+    {
+      "task": "behavior",
+      "eval_scope": "4-Fold OOF (25 คนที่จ่ายแล้ว)",
+      "model_key": "dummy",
+      "model_name": "Dummy (Most Frequent)",
+      "accuracy": 0.56,
+      "precision_macro": 0.1867,
+      "recall_macro": 0.3333,
+      "f1_macro": 0.2393
+    },
+    {
+      "task": "behavior",
+      "eval_scope": "4-Fold OOF (25 คนที่จ่ายแล้ว)",
+      "model_key": "knn_tuned",
+      "model_name": "KNN (ML_HW3 Tuned)",
+      "accuracy": 1.0,
+      "precision_macro": 1.0,
+      "recall_macro": 1.0,
+      "f1_macro": 1.0
+    },
+    {
+      "task": "behavior",
+      "eval_scope": "4-Fold OOF (25 คนที่จ่ายแล้ว)",
+      "model_key": "dt_tuned",
+      "model_name": "Decision Tree (ML_HW2 Tuned)",
+      "accuracy": 0.88,
+      "precision_macro": 0.8111,
+      "recall_macro": 0.8214,
+      "f1_macro": 0.812
+    },
+    {
+      "task": "bank",
+      "eval_scope": "Holdout Test (24 ใบ)",
+      "model_key": "dummy",
+      "model_name": "Dummy (Most Frequent)",
+      "accuracy": 0.25,
+      "precision_macro": 0.05,
+      "recall_macro": 0.2,
+      "f1_macro": 0.08
+    },
+    {
+      "task": "bank",
+      "eval_scope": "Holdout Test (24 ใบ)",
+      "model_key": "knn_tuned",
+      "model_name": "KNN (ML_HW3 Tuned)",
+      "accuracy": 1.0,
+      "precision_macro": 1.0,
+      "recall_macro": 1.0,
+      "f1_macro": 1.0
+    },
+    {
+      "task": "bank",
+      "eval_scope": "Holdout Test (24 ใบ)",
+      "model_key": "dt_tuned",
+      "model_name": "Decision Tree (ML_HW2 Tuned)",
+      "accuracy": 1.0,
+      "precision_macro": 1.0,
+      "recall_macro": 1.0,
+      "f1_macro": 1.0
+    }
+  ],
+  "no_qr_holdout": [
+    {
+      "Slip_No": 12,
+      "Bank_Original": "ธนาคารกรุงไทย (Krungthai)",
+      "Actual_Class": "Krungthai",
+      "Predicted_Class": "Krungthai",
+      "Confidence": 1.0,
+      "Correct": true
+    },
+    {
+      "Slip_No": 95,
+      "Bank_Original": "ธนาคารกรุงไทย (Krungthai)",
+      "Actual_Class": "Krungthai",
+      "Predicted_Class": "Krungthai",
+      "Confidence": 1.0,
+      "Correct": true
+    },
+    {
+      "Slip_No": 97,
+      "Bank_Original": "ธนาคารกรุงไทย (Krungthai)",
+      "Actual_Class": "Krungthai",
+      "Predicted_Class": "Krungthai",
+      "Confidence": 1.0,
+      "Correct": true
+    }
+  ],
+  "bank_oof_errors": [
+    {
+      "Slip_No": 14,
+      "Bank": "ธนาคารกสิกรไทย (MAKE by KBank)",
+      "Actual_Class": "MAKE",
+      "Predicted_Class": "Krungthai",
+      "QR_Valid": true
+    },
+    {
+      "Slip_No": 15,
+      "Bank": "ธนาคารกสิกรไทย (MAKE by KBank)",
+      "Actual_Class": "MAKE",
+      "Predicted_Class": "Krungthai",
+      "QR_Valid": true
+    },
+    {
+      "Slip_No": 22,
+      "Bank": "ธนาคารไทยพาณิชย์ (SCB)",
+      "Actual_Class": "SCB",
+      "Predicted_Class": "MAKE",
+      "QR_Valid": true
+    },
+    {
+      "Slip_No": 75,
+      "Bank": "TrueMoney Wallet (ผ่านรหัส 025)",
+      "Actual_Class": "Other",
+      "Predicted_Class": "KBank",
+      "QR_Valid": true
+    },
+    {
+      "Slip_No": 78,
+      "Bank": "ธนาคารกรุงเทพ (BBL)",
+      "Actual_Class": "Other",
+      "Predicted_Class": "SCB",
+      "QR_Valid": true
+    },
+    {
+      "Slip_No": 91,
+      "Bank": "ธนาคารกสิกรไทย (KBank)",
+      "Actual_Class": "KBank",
+      "Predicted_Class": "MAKE",
+      "QR_Valid": true
+    },
+    {
+      "Slip_No": 92,
+      "Bank": "ธนาคารกสิกรไทย (MAKE by KBank)",
+      "Actual_Class": "MAKE",
+      "Predicted_Class": "KBank",
+      "QR_Valid": true
+    },
+    {
+      "Slip_No": 103,
+      "Bank": "ธนาคารไทยพาณิชย์ (SCB)",
+      "Actual_Class": "SCB",
+      "Predicted_Class": "MAKE",
+      "QR_Valid": true
+    }
+  ],
+  "hw2_dt_extra": {
+    "bin": {
+      "accuracy": 0.875,
+      "precision_macro": 0.825,
+      "recall_macro": 0.7737,
+      "f1_macro": 0.7949,
+      "group_acc": 0.889,
+      "chrono_acc": 0.9167
+    },
+    "behavior": {
+      "accuracy": 0.88,
+      "precision_macro": 0.8111,
+      "recall_macro": 0.8214,
+      "f1_macro": 0.812,
+      "loocv_acc": 0.8
+    },
+    "bank": {
+      "accuracy": 1.0,
+      "precision_macro": 1.0,
+      "recall_macro": 1.0,
+      "f1_macro": 1.0,
+      "group_acc": 0.8111,
+      "oof_acc": 0.8889,
+      "no_qr_acc": 1.0
+    }
+  }
+}

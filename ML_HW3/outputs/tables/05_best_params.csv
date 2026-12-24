@@ -1,0 +1,5 @@
+﻿task,task_type,cv_folds,n_candidates,n_neighbors,weights,metric,scoring,best_cv_score
+bin,classification,5,32,1,uniform,manhattan,f1_macro,0.7032
+behavior,classification,3,32,3,uniform,euclidean,f1_macro,0.6903
+bank,classification,5,32,1,uniform,euclidean,f1_macro,0.9364
+amount_reg,regression,5,32,5,uniform,euclidean,rmse,35.9342

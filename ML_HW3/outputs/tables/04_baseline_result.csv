@@ -1,0 +1,5 @@
+﻿task,model,train_accuracy,test_accuracy,test_f1_macro,train_rmse,test_rmse,test_mae,test_r2
+bin,knn_scaled_k5,0.8696,0.875,0.7491,,,,
+behavior,knn_scaled_k5,0.85,0.6,0.25,,,,
+bank,knn_scaled_k5,0.8817,0.8333,0.8,,,,
+amount_reg,knn_scaled_k5,,,,30.2109,18.9033,11.3333,0.598
