@@ -1,15 +1,14 @@
 """
-ไฟล์ตั้งค่ากลางของโครงงาน ML_HW3 (การจำแนกและพยากรณ์ข้อมูลสลิปเงินห้องด้วย KNN)
+ไฟล์ตั้งค่ากลางของโครงงาน ML_HW2 (การจำแนกข้อมูลสลิปเงินห้องด้วย Decision Tree)
 
 ส่วนประกอบหลักของไฟล์นี้:
-1. พาธของโฟลเดอร์ข้อมูล (data/) และผลลัพธ์มาตรฐาน (outputs/tables/, outputs/figures/, outputs/models/)
-2. รายชื่อตัวแปร ป้ายคลาส และพจนานุกรมกลุ่มธนาคาร (ชุดเดียวกับ ML_HW2 เพื่อเทียบผลอย่างเป็นธรรม)
-3. ค่าอ้างอิงสำรองจากโมเดล Decision Tree (ML_HW2) กรณีโคลนโฟลเดอร์ ML_HW3 ไปรันแยกเดี่ยว
-4. ฟังก์ชันช่วยจัดรูปแบบรหัสธนาคาร ตั้งค่า Console UTF-8 และฟอนต์ภาษาไทยสำหรับ Matplotlib
+1. พาธของโฟลเดอร์ข้อมูล (data/), ผลลัพธ์มาตรฐาน (outputs/tables/, outputs/figures/, outputs/models/)
+2. รายชื่อฟีเจอร์ ป้ายกำกับ (Class Labels) และพจนานุกรมแปลงกลุ่มธนาคารสำหรับทั้ง 3 โจทย์ย่อย
+3. ฟังก์ชันช่วยจัดรูปแบบรหัสธนาคาร ตั้งค่า Console UTF-8 และฟอนต์ภาษาไทยสำหรับ Matplotlib
 """
 
 # ==============================================================================
-# ส่วนที่ 1: นำเข้าไลบรารีและกำหนดพาธหลักของโปรเจกต์ ML_HW3
+# ส่วนที่ 1: นำเข้าไลบรารีและกำหนดพาธหลักของโปรเจกต์ ML_HW2
 # ==============================================================================
 from __future__ import annotations
 
@@ -23,6 +22,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+# พาธโฟลเดอร์ src/ และโฟลเดอร์หลักของ ML_HW2
 SRC_DIR = Path(__file__).resolve().parent
 BASE_DIR = SRC_DIR.parent
 DATA_DIR = BASE_DIR / "data"
@@ -31,12 +31,12 @@ CSV_DIR = OUTPUT_DIR / "tables"
 PLOT_DIR = OUTPUT_DIR / "figures"
 MODEL_DIR = OUTPUT_DIR / "models"
 
+# ไฟล์ผลลัพธ์สรุประดับโฟลเดอร์ outputs/
 EVAL_SUMMARY_JSON = OUTPUT_DIR / "evaluation_summary.json"
+TREE_RULES_TXT = OUTPUT_DIR / "tree_rules.txt"
 
-# พาธข้อมูลและผลสรุปจากงานก่อนหน้า (ML_HW2) สำหรับดึงตารางและเทียบคะแนน
-ML_HW2_DIR = BASE_DIR.parent / "ML_HW2"
-ML_HW2_DATA_DIR = ML_HW2_DIR / "data"
-ML_HW2_SUMMARY_JSON = ML_HW2_DIR / "outputs" / "evaluation_summary.json"
+# พาธไฟล์ข้อมูลตั้งต้นจากงานแรก (ML_HW1) และโฟลเดอร์สลิปบนเครื่องผู้ใช้ (ใช้สกัดค่าสี/ขอบเท่านั้น)
+ML_HW1_DATA_DIR = BASE_DIR.parent / "ML_HW1_Clustering" / "data"
 DEFAULT_SLIP_FOLDER = Path(r"C:\Users\patch\OneDrive\Desktop\สลิปเงินห้อง")
 
 # พาธไฟล์ CSV หลักของโปรเจกต์
@@ -45,14 +45,14 @@ SUMMARY_CSV = DATA_DIR / "student_payment_summary.csv"
 ROSTER_CSV = DATA_DIR / "student_roster.csv"
 IMAGE_FEATURES_CSV = DATA_DIR / "slip_image_features.csv"
 
-# ค่าสุ่มตั้งต้นเพื่อให้การแบ่งข้อมูลและการทดลองซ้ำได้ตรงกันทุกครั้ง
+# ค่าสุ่มตั้งต้นเพื่อให้ผลการทดลองซ้ำได้ตรงกันทุกครั้ง (Reproducibility)
 RANDOM_STATE = 42
 
 
 # ==============================================================================
-# ส่วนที่ 2: ตัวแปรและเป้าหมายของทั้ง 4 โจทย์ (จำแนก 3 โจทย์ + พยากรณ์ยอดโอน 1 โจทย์)
+# ส่วนที่ 2: กำหนดฟีเจอร์และคลาสเป้าหมายสำหรับทั้ง 3 โจทย์
 # ==============================================================================
-# โจทย์ที่ 1 (Binary Classification): ปกติ 40 บ. vs รวบยอด >40 บ.
+# โจทย์ที่ 1 (Binary Classification): ทำนายรูปแบบการโอนรายใบ (ปกติ 40 บ. vs รวบยอด >40 บ.)
 BIN_FEATURES = [
     "hour",              # เวลาโอนเป็นชั่วโมงทศนิยม (แทนค่าว่างด้วย Median ของชุด Train)
     "day_of_week",       # วันในสัปดาห์ (0=จันทร์ .. 6=อาทิตย์)
@@ -71,7 +71,7 @@ BIN_FEATURES = [
 ]
 BIN_CLASS_NAMES = ["ปกติ (40 บ.)", "รวบยอด (>40 บ.)"]
 
-# โจทย์ที่ 2 (Multi-class): กลุ่มพฤติกรรมผู้โอนจาก ML_HW1 (25 คนที่จ่ายแล้ว)
+# โจทย์ที่ 2: จำแนกกลุ่มพฤติกรรมผู้โอนจาก ML_HW1 (25 คนที่จ่ายแล้ว)
 BEH_FEATURES = [
     "payment_count",     # จำนวนครั้งที่โอนเงินเข้าห้อง
     "total_amount",      # ยอดเงินรวมที่ชำระทั้งหมด (บาท)
@@ -83,7 +83,7 @@ BEH_FEATURES = [
 ]
 BEH_CLASS_NAMES = ["C0: จ่ายสม่ำเสมอ", "C1: กึ่งรวบยอด", "C2: รวบยอด"]
 
-# โจทย์ที่ 3 (Multi-class): ธนาคารจากค่าสีและขอบภาพสลิป 28 ตัวแปร (5 กลุ่ม)
+# โจทย์ที่ 3: จำแนกธนาคารจากค่าสีและขอบภาพสลิป 28 ฟีเจอร์ (5 กลุ่ม)
 BANK_FEATURES = [
     "r_mean", "g_mean", "b_mean",         # ค่าเฉลี่ยสีแดง เขียว น้ำเงินทั้งภาพ
     "r_std", "g_std", "b_std",            # ส่วนเบี่ยงเบนมาตรฐานสี RGB
@@ -102,6 +102,7 @@ BANK_FEATURES = [
     "b_minus_r",                          # ดัชนีความเด่นสีน้ำเงินเทียบสีแดง
 ]
 
+# แผนที่รวมชื่อธนาคารใน ML_HW1 เป็น 5 คลาสหลัก (เพื่อให้ทุกคลาสมีตัวอย่างเพียงพอสำหรับการฝึกและ CV)
 BANK_CLASS_MAP: Dict[str, str] = {
     "ธนาคารกสิกรไทย (KBank)": "KBank",
     "ธนาคารกรุงไทย (Krungthai)": "Krungthai",
@@ -114,6 +115,7 @@ BANK_CLASS_MAP: Dict[str, str] = {
 }
 BANK_CLASSES = ["KBank", "Krungthai", "MAKE", "Other", "SCB"]
 
+# ค่ากลางของทั้ง 3 โจทย์ เพื่อใช้ร่วมกันในไฟล์เตรียมข้อมูล ฝึก และประเมินผล
 TASK_SPECS: Dict[str, Dict[str, Any]] = {
     "bin": {
         "task_id": "bin",
@@ -153,58 +155,18 @@ TASK_SPECS: Dict[str, Dict[str, Any]] = {
     },
 }
 
-# โจทย์ที่ 4 (Regression): พยากรณ์ยอดเงินที่จะโอน (บาท) ด้วย KNeighborsRegressor
-REG_SPEC: Dict[str, Any] = {
-    "task_id": "amount_reg",
-    "title": "Regression: พยากรณ์ยอดเงินที่จะโอน (บาท)",
-    "short_label": "พยากรณ์ยอดโอน (บาท)",
-    "features": BIN_FEATURES,
-    "target_col": "Amount",
-    "train_file": "train_bin.csv",
-    "test_file": "test_bin.csv",
-    "full_file": "full_bin.csv",
-}
-
-# ค่าอ้างอิงที่วัดไว้แล้วจาก ML_HW2 (ใช้สำรองเมื่อไม่มีโฟลเดอร์ ML_HW2 อยู่ข้างกัน)
-ML_HW2_DT_FALLBACK: Dict[str, Dict[str, float]] = {
-    "bin": {
-        "accuracy": 0.8750,
-        "precision_macro": 0.8250,
-        "recall_macro": 0.7737,
-        "f1_macro": 0.7949,
-        "group_acc": 0.8890,
-        "chrono_acc": 0.9167,
-    },
-    "behavior": {
-        "accuracy": 0.8800,
-        "precision_macro": 0.8111,
-        "recall_macro": 0.8214,
-        "f1_macro": 0.8120,
-        "loocv_acc": 0.8000,
-    },
-    "bank": {
-        "accuracy": 1.0000,
-        "precision_macro": 1.0000,
-        "recall_macro": 1.0000,
-        "f1_macro": 1.0000,
-        "group_acc": 0.8111,
-        "oof_acc": 0.8889,
-        "no_qr_acc": 1.0000,
-    },
-}
-
 
 # ==============================================================================
-# ส่วนที่ 3: ฟังก์ชันช่วยทั่วไป (สร้างโฟลเดอร์, UTF-8, ฟอนต์ไทย, รหัสธนาคาร)
+# ส่วนที่ 3: ฟังก์ชันอำนวยความสะดวก (สร้างโฟลเดอร์, UTF-8, ฟอนต์ไทย, จัดรูปแบบรหัส)
 # ==============================================================================
 def ensure_dirs() -> None:
-    """สร้างโฟลเดอร์ย่อยที่จำเป็นของโปรเจกต์ ML_HW3 หากยังไม่มี"""
+    """สร้างโฟลเดอร์ย่อยที่จำเป็นของโปรเจกต์ ML_HW2 หากยังไม่มีอยู่"""
     for folder in (DATA_DIR, OUTPUT_DIR, CSV_DIR, PLOT_DIR, MODEL_DIR, BASE_DIR / "notebooks"):
         folder.mkdir(parents=True, exist_ok=True)
 
 
 def configure_console_utf8() -> None:
-    """ตั้งค่า stdout/stderr ให้พิมพ์ภาษาไทยบน Windows Console ได้ไม่เพี้ยน"""
+    """ตั้งค่า stdout/stderr ให้รองรับข้อความภาษาไทยบน Windows Console โดยไม่เกิด UnicodeEncodeError"""
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             try:
@@ -215,7 +177,7 @@ def configure_console_utf8() -> None:
 
 
 def setup_thai_matplotlib() -> None:
-    """ตั้งค่าฟอนต์ภาษาไทยให้กราฟ Matplotlib และ Seaborn"""
+    """ตั้งค่าฟอนต์ภาษาไทยให้ Matplotlib และ Seaborn แสดงผลอักษรไทยชัดเจนไม่เป็นสี่เหลี่ยม"""
     plt.rcParams["font.family"] = "sans-serif"
     plt.rcParams["font.sans-serif"] = [
         "Tahoma",
@@ -229,7 +191,7 @@ def setup_thai_matplotlib() -> None:
 
 
 def format_bank_code(val: Any) -> str:
-    """แปลงรหัสธนาคารเป็นข้อความ 3 หลัก (เช่น '004', '006')"""
+    """แปลงรหัสธนาคารให้เป็นสตริง 3 หลัก (เช่น '004', '006') ป้องกันการกลายเป็นทศนิยม 4.0"""
     if val is None or (isinstance(val, float) and val != val):
         return ""
     s = str(val).strip()

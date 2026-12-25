@@ -1,6 +1,6 @@
 # ระบบจำแนกสลิปเงินห้องและพยากรณ์ยอดโอนด้วย KNN (`ML_HW3`)
 
-โครงงานนี้ต่อยอดจาก [`ML_HW1`](../ML_HW1) (Clustering) และ [`ML_HW2`](../ML_HW2) (Decision Tree) โดยนำข้อมูลสลิปโอนเงินห้องเรียนจริง **117 รายการ จากนักเรียน 26 คน** มาประยุกต์ใช้กับอัลกอริทึม **k-Nearest Neighbors (KNN)** ครบทั้ง **การจำแนกประเภทข้อมูล (`KNeighborsClassifier`)** และ **การพยากรณ์ยอดเงินที่จะโอนเป็นบาท (`KNeighborsRegressor` + `RMSE`)** พร้อมเปรียบเทียบผลตรง ๆ กับ `Dummy` และ `Decision Tree` จาก `ML_HW2` โดยอ้างอิงชุดข้อมูลพฤติกรรมการใช้ไฟฟ้าจาก [Household Electric Power Consumption (Kaggle / UCI)](https://www.kaggle.com/datasets/uciml/electric-power-consumption-data-set) และ [Smart Meters in London (Kaggle)](https://www.kaggle.com/datasets/jeanmidev/smart-meters-in-london)
+โครงงานนี้ต่อยอดจาก [`ML_HW1_Clustering`](../ML_HW1_Clustering) (Clustering) และ [`ML_HW2_Classification`](../ML_HW2_Classification) (Decision Tree) โดยนำข้อมูลสลิปโอนเงินห้องเรียนจริง **117 รายการ จากนักเรียน 26 คน** มาประยุกต์ใช้กับอัลกอริทึม **k-Nearest Neighbors (KNN)** ครบทั้ง **การจำแนกประเภทข้อมูล (`KNeighborsClassifier`)** และ **การพยากรณ์ยอดเงินที่จะโอนเป็นบาท (`KNeighborsRegressor` + `RMSE`)** พร้อมเปรียบเทียบผลตรง ๆ กับ `Dummy` และ `Decision Tree` จาก `ML_HW2` โดยอ้างอิงชุดข้อมูลพฤติกรรมการใช้ไฟฟ้าจาก [Household Electric Power Consumption (Kaggle / UCI)](https://www.kaggle.com/datasets/uciml/electric-power-consumption-data-set) และ [Smart Meters in London (Kaggle)](https://www.kaggle.com/datasets/jeanmidev/smart-meters-in-london)
 
 ---
 
@@ -66,7 +66,7 @@ flowchart TD
 > **หมายเหตุความเป็นส่วนตัว:** ไม่มีการอัปโหลดรูปภาพสลิปจริงขึ้น GitHub โดยแนบเฉพาะไฟล์ตัวเลขค่าสีและขอบภาพ [`data/slip_image_features.csv`](data/slip_image_features.csv) เพื่อให้ผู้ที่โคลนรีโปสามารถรันโค้ดได้ทันที
 
 ```text
-ML_HW3/
+ML_HW3_KNN/
 ├── app.py                                   # เว็บแอป Streamlit 4 แท็บ (ทำนาย+เพื่อนบ้าน / ตาราง / ปรับค่า KNN / เทียบ DT)
 ├── main.py                                  # ตัวรันหลักครบทั้ง 6 ขั้นตอนต่อเนื่อง
 ├── requirements.txt                         # ไลบรารี Python ที่จำเป็น
@@ -240,5 +240,5 @@ python src/evaluate_model.py
   - [Smart Meters in London (Kaggle)](https://www.kaggle.com/datasets/jeanmidev/smart-meters-in-london)
   - **แนวทางการนำมาอ้างอิงและประยุกต์ใช้:** โครงงานนี้นำรูปแบบตารางข้อมูลเชิงเวลา (`Date`, `Time` คู่กับตัวแปรเชิงตัวเลขรายรายการ) รวมถึงลำดับขั้นตอนการเตรียมข้อมูล (จัดการค่าว่าง, คัดเลือกตัวแปร, ปรับสเกลด้วย `StandardScaler` เฉพาะชุด Train, แบ่ง Train/Test), การเทียบกับ `Dummy Baseline`, การจำแนกและพยากรณ์ด้วย `KNN` (`KNeighborsClassifier` / `KNeighborsRegressor`), และการประเมินด้วย `Accuracy`, `F1-score`, `RMSE`, `MAE`, `R²` มาประยุกต์ใช้กับข้อมูลสลิปโอนเงินห้องจริงในไฟล์ `data/slip_transactions.csv`, `data/student_payment_summary.csv` และ `data/slip_image_features.csv`
 - **โครงงานก่อนหน้าในชุดเดียวกัน:**
-  - [`ML_HW1` — ระบบตรวจสอบสลิปเงินห้อง และจัดกลุ่มพฤติกรรมการชำระเงิน](../ML_HW1)
-  - [`ML_HW2` — ระบบจำแนกสลิปเงินห้องและพฤติกรรมการจ่ายเงินด้วย Decision Tree](../ML_HW2)
+  - [`ML_HW1_Clustering` — ระบบตรวจสอบสลิปเงินห้อง และจัดกลุ่มพฤติกรรมการชำระเงิน](../ML_HW1_Clustering)
+  - [`ML_HW2_Classification` — ระบบจำแนกสลิปเงินห้องและพฤติกรรมการจ่ายเงินด้วย Decision Tree](../ML_HW2_Classification)

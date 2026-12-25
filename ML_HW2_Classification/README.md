@@ -1,6 +1,6 @@
 # ระบบจำแนกสลิปเงินห้องและพฤติกรรมการจ่ายเงินด้วย Decision Tree (`ML_HW2`)
 
-โครงงานนี้ต่อยอดจากงานแรก ([`ML_HW1`](../ML_HW1) — Clustering) โดยนำข้อมูลสลิปโอนเงินห้องเรียนจริง **117 รายการ จากนักเรียน 26 คน** มาประยุกต์ใช้กับการเรียนรู้ของเครื่องแบบมีผู้สอน (**Supervised Machine Learning — Classification**) ด้วยอัลกอริทึม **Decision Tree (`DecisionTreeClassifier`)** เพื่อเปรียบเทียบ **การจำแนกแบบสองกลุ่ม (Binary Classification)** และ **หลายกลุ่ม (Multi-class Classification)** โดยอ้างอิงโครงสร้างชุดข้อมูลพฤติกรรมการใช้ไฟฟ้าจาก [Household Electric Power Consumption (Kaggle / UCI)](https://www.kaggle.com/datasets/uciml/electric-power-consumption-data-set) และ [Smart Meters in London (Kaggle)](https://www.kaggle.com/datasets/jeanmidev/smart-meters-in-london)
+โครงงานนี้ต่อยอดจากงานแรก ([`ML_HW1_Clustering`](../ML_HW1_Clustering) — Clustering) โดยนำข้อมูลสลิปโอนเงินห้องเรียนจริง **117 รายการ จากนักเรียน 26 คน** มาประยุกต์ใช้กับการเรียนรู้ของเครื่องแบบมีผู้สอน (**Supervised Machine Learning — Classification**) ด้วยอัลกอริทึม **Decision Tree (`DecisionTreeClassifier`)** เพื่อเปรียบเทียบ **การจำแนกแบบสองกลุ่ม (Binary Classification)** และ **หลายกลุ่ม (Multi-class Classification)** โดยอ้างอิงโครงสร้างชุดข้อมูลพฤติกรรมการใช้ไฟฟ้าจาก [Household Electric Power Consumption (Kaggle / UCI)](https://www.kaggle.com/datasets/uciml/electric-power-consumption-data-set) และ [Smart Meters in London (Kaggle)](https://www.kaggle.com/datasets/jeanmidev/smart-meters-in-london)
 
 ---
 
@@ -69,7 +69,7 @@ flowchart TD
 > **หมายเหตุความเป็นส่วนตัว:** ไม่มีการอัปโหลดรูปภาพสลิปจริงขึ้น GitHub โดยแนบเฉพาะไฟล์ตัวเลขค่าสีและขอบภาพ [`data/slip_image_features.csv`](data/slip_image_features.csv) เพื่อให้ผู้ที่โคลนรีโปสามารถรันโค้ดทั้งหมดได้ทันที
 
 ```text
-ML_HW2/
+ML_HW2_Classification/
 ├── app.py                                   # เว็บแอป Streamlit 4 แท็บ (ทำนาย / ตาราง / ปรับค่า / ผลประเมิน)
 ├── main.py                                  # ตัวรันหลักของทั้งโปรเจกต์ (รันขั้นตอน 1–6 ต่อเนื่อง)
 ├── requirements.txt                         # ไลบรารี Python ที่จำเป็น
@@ -258,4 +258,4 @@ python src/evaluate_model.py
   - [Household Electric Power Consumption (Kaggle / UCI Machine Learning Repository)](https://www.kaggle.com/datasets/uciml/electric-power-consumption-data-set)
   - [Smart Meters in London (Kaggle)](https://www.kaggle.com/datasets/jeanmidev/smart-meters-in-london)
   - **แนวทางการนำมาอ้างอิงและประยุกต์ใช้:** โครงงานนี้นำรูปแบบตารางข้อมูลเชิงเวลา (`Date`, `Time` คู่กับตัวแปรเชิงตัวเลขรายรายการ) รวมถึงลำดับขั้นตอนการเตรียมข้อมูล (จัดการค่าว่าง, คัดเลือกตัวแปร, ตัดข้อมูลเฉลย, แบ่งชุด Train/Test), การจำแนกพฤติกรรมด้วย `DecisionTreeClassifier`, และการประเมินผลมาประยุกต์ใช้กับข้อมูลสลิปโอนเงินห้องจริงในไฟล์ `data/slip_transactions.csv`, `data/student_payment_summary.csv` และ `data/slip_image_features.csv`
-- **โครงงานก่อนหน้าในชุดเดียวกัน:** [`ML_HW1` — ระบบตรวจสอบสลิปเงินห้อง และจัดกลุ่มพฤติกรรมการชำระเงิน](../ML_HW1)
+- **โครงงานก่อนหน้าในชุดเดียวกัน:** [`ML_HW1_Clustering` — ระบบตรวจสอบสลิปเงินห้อง และจัดกลุ่มพฤติกรรมการชำระเงิน](../ML_HW1_Clustering)

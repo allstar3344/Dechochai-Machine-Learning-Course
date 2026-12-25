@@ -23,15 +23,15 @@ tessdata/
 *.png
 
 # อนุญาตให้อัปโหลดเฉพาะรูปกราฟและผังงานที่สร้างจากโมเดล Machine Learning
-!ML_HW1/outputs/
-!ML_HW1/outputs/figures/
-!ML_HW1/outputs/figures/*.png
-!ML_HW2/outputs/
-!ML_HW2/outputs/figures/
-!ML_HW2/outputs/figures/*.png
-!ML_HW3/outputs/
-!ML_HW3/outputs/figures/
-!ML_HW3/outputs/figures/*.png
+!ML_HW1_Clustering/outputs/
+!ML_HW1_Clustering/outputs/figures/
+!ML_HW1_Clustering/outputs/figures/*.png
+!ML_HW2_Classification/outputs/
+!ML_HW2_Classification/outputs/figures/
+!ML_HW2_Classification/outputs/figures/*.png
+!ML_HW3_KNN/outputs/
+!ML_HW3_KNN/outputs/figures/
+!ML_HW3_KNN/outputs/figures/*.png
 !outputs/
 !outputs/figures/
 !outputs/figures/*.png
